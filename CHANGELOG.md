@@ -1,4 +1,6 @@
 # Unreleased
+- Bump minimum Sequencer version to 4.3.
+- (Nodes) Added Motion nodes for Sequencer's new Motion section: Motion, Move, Rotate, Fade, Scale, Tint, Noise, Oscillate, Flow, Users and End Motions.
 
 # 0.10.0 - "Sike"
 - (Nodes) Brought back the Crosshair and Pick Location nodes, along with the Crosshair Shape, Appearance and Behavior nodes.

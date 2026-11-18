@@ -6,6 +6,7 @@ export * from "./effect/index";
 export * from "./executeAnimation";
 export * from "./ez/index";
 export * from "./logic/index";
+export * from "./motion/index";
 export * from "./play";
 export * from "./scrollingText/index";
 export * from "./sound/index";

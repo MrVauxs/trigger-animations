@@ -39,8 +39,8 @@
 				"id": "sequencer",
 				"type": "module",
 				"compatibility": {
-					"minimum": "4.2",
-					"verified": "4.2"
+					"minimum": "4.3",
+					"verified": "4.3"
 				},
 				"manifest": "https://github.com/FantasyCalendar/FoundryVTT-Sequencer/releases/latest/download/module.json"
 			}

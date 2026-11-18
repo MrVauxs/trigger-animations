@@ -2,6 +2,7 @@ export * from "./animation";
 export * from "./canvasPan";
 export * from "./crosshair";
 export * from "./effect";
+export * from "./motion";
 export * from "./position";
 export * from "./scrollingText";
 export * from "./sequence";

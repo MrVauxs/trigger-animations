@@ -129,6 +129,38 @@
 				"attachTo": {
 					"title": "Attach To",
 					"tooltip": "Attach to the target so the effect follows it as it moves."
+				},
+				"motion": {
+					"title": "Motion",
+					"tooltip": "The individual Motion section that can be modified by other nodes regardless of order."
+				},
+				"motionDuration": {
+					"title": "Duration",
+					"tooltip": "How long the motion takes, in milliseconds. With Waypoints, the time for the whole path, unless the waypoints set their own."
+				},
+				"motionReturn": {
+					"title": "Return",
+					"tooltip": "Animates back to normal afterwards. Without it, the sprite snaps back when the motion ends, unless the motion persists. Ignored when the motion persists until moved."
+				},
+				"returnDuration": {
+					"title": "Return Duration",
+					"tooltip": "How long the way back takes, in milliseconds. Leave at 0 to match Duration."
+				},
+				"easeOut": {
+					"title": "Return Ease",
+					"tooltip": "The easing used on the way back."
+				},
+				"returnWaypoints": {
+					"title": "Return Waypoints",
+					"tooltip": "A JSON array of waypoints for the way back, used with Waypoints. Leave empty to retrace the path in reverse."
+				},
+				"fadeInDuration": {
+					"title": "Fade In",
+					"tooltip": "Milliseconds to ramp the strength up at the start."
+				},
+				"fadeOutDuration": {
+					"title": "Fade Out",
+					"tooltip": "Milliseconds to ramp the strength down at the end."
 				}
 			},
 			"node": {
@@ -702,6 +734,32 @@
 							"local": {
 								"title": "Local",
 								"tooltip": "Causes sections to be played only locally to the user executing the sequence. This applies to all effects applied within this Trigger, even if there are subsequent non-local Play nodes."
+							}
+						}
+					},
+					"motion": {
+						"title": "Motion",
+						"subtitle": "Moves, spins, fades or shakes a token without changing it",
+						"io": {
+							"target": {
+								"title": "Target",
+								"tooltip": "The token to animate. Connect a text to use the UUID or ID of a token, tile or drawing instead."
+							},
+							"name": {
+								"title": "Name",
+								"tooltip": "Names the motion so an End Motions node can end it later."
+							},
+							"persist": {
+								"title": "Persist",
+								"tooltip": "No: the motion plays once. Until Ended: it holds until an End Motions node ends it, and survives reloads unless the Sequence is played locally. Until Moved: it holds until the token is moved or rotated."
+							},
+							"zIndex": {
+								"title": "Z-Index",
+								"tooltip": "Draws the token in front of others at the same elevation while the motion runs. Higher is in front. Leave at 0 to skip."
+							},
+							"motion": {
+								"title": "Motion",
+								"tooltip": "The individual Motion section that can be modified by other nodes regardless of order."
 							}
 						}
 					}
@@ -2393,6 +2451,328 @@
 							}
 						}
 					}
+				},
+				"motion": {
+					"motion-flow": {
+						"title": "Flow",
+						"subtitle": "Sequencing, repeats and conditions",
+						"group": {
+							"wait": "Wait Until Finished",
+							"delay": "Delay",
+							"repeat": "Repeats"
+						},
+						"io": {
+							"playIf": {
+								"title": "Play If",
+								"tooltip": "The motion only plays when this is true. Defaults to true."
+							},
+							"async": {
+								"title": "Async",
+								"tooltip": "Waits for each repetition to finish before the next one starts."
+							},
+							"waitUntilFinished": {
+								"title": "Wait Until Finished",
+								"tooltip": "Pauses the whole sequence until the motion finishes before continuing. A persistent motion finishes when it is ended."
+							},
+							"waitDelayMin": {
+								"title": "Min Wait",
+								"tooltip": "Extra delay (ms) after finishing before continuing. With a max set, a random value between the two is used. May be negative to start the next section early."
+							},
+							"waitDelayMax": {
+								"title": "Max Wait",
+								"tooltip": "Upper bound (ms) for a random wait delay. Leave at 0 for a fixed delay."
+							},
+							"delayMin": {
+								"title": "Min Delay",
+								"tooltip": "Delay (ms) before the motion plays. With a max set, a random value between the two is used. Leave at 0 to skip."
+							},
+							"delayMax": {
+								"title": "Max Delay",
+								"tooltip": "Upper bound (ms) for a random play delay. Leave at 0 for a fixed delay."
+							},
+							"repeats": {
+								"title": "Repeats",
+								"tooltip": "How many times to repeat the motion. Leave at 0 to skip."
+							},
+							"repeatDelayMin": {
+								"title": "Min Repeat Delay",
+								"tooltip": "Delay (ms) between repetitions. With a max set, a random value between the two is used."
+							},
+							"repeatDelayMax": {
+								"title": "Max Repeat Delay",
+								"tooltip": "Upper bound (ms) for a random delay between repetitions. Leave at 0 for a fixed delay."
+							},
+							"preset": {
+								"title": "Preset",
+								"tooltip": "Applies a registered preset by name. Leave empty to skip."
+							}
+						}
+					},
+					"motion-users": {
+						"title": "Users",
+						"subtitle": "Who sees the motion",
+						"io": {
+							"locally": {
+								"title": "Locally",
+								"tooltip": "Plays the motion only on the current client."
+							},
+							"users": {
+								"title": "Users",
+								"tooltip": "Restricts the motion to these users. Leave unconnected to play for everyone."
+							}
+						}
+					},
+					"motion-move": {
+						"title": "Move",
+						"subtitle": "Moves the sprite to a place or by an offset",
+						"states": {
+							"moveTo": "Move To",
+							"moveBy": "Move By"
+						},
+						"group": {
+							"return": "Return"
+						},
+						"io": {
+							"destination": {
+								"title": "Destination",
+								"tooltip": "Where to move. A token is matched corner to corner; a point, region or named location gets the sprite centered on it. A text that is not a named location is read as a token's UUID or ID."
+							},
+							"offset": {
+								"title": "Offset",
+								"tooltip": "How far to move, in pixels (or grid squares with Grid Units). Used when Distance and Direction are not set."
+							},
+							"distance": {
+								"title": "Distance",
+								"tooltip": "How far to move towards Direction, in pixels (or grid squares with Grid Units)."
+							},
+							"direction": {
+								"title": "Direction",
+								"tooltip": "A token, region or point to move towards, or away from with Away From. Needs a Distance."
+							},
+							"awayFrom": {
+								"title": "Away From",
+								"tooltip": "Moves away from Direction instead of towards it, like a knockback."
+							},
+							"attachTo": {
+								"title": "Attach To",
+								"tooltip": "Follows the token's live position frame by frame, instead of where it was when the trigger ran. Only for tokens and other placeables."
+							},
+							"ignoreMotion": {
+								"title": "Ignore Motion",
+								"tooltip": "Uses the token's real position instead of where its own motions are showing it."
+							},
+							"waypoints": {
+								"title": "Waypoints",
+								"tooltip": "A JSON array of points to travel through, such as [{\"x\":0,\"y\":0},{\"x\":100,\"y\":0}], or of {\"v\":{\"x\":100,\"y\":0},\"duration\":300,\"hold\":200} objects. Move To takes the top-left corner's canvas coordinates; Move By takes offsets. Replaces the inputs above."
+							}
+						}
+					},
+					"motion-rotate": {
+						"title": "Rotate",
+						"subtitle": "Rotates the sprite",
+						"states": {
+							"rotateTo": "Rotate To",
+							"rotateBy": "Rotate By"
+						},
+						"group": {
+							"return": "Return"
+						},
+						"io": {
+							"degrees": {
+								"title": "Angle",
+								"tooltip": "The angle to rotate to, in degrees, the same as the token's rotation."
+							},
+							"degreesBy": {
+								"title": "Degrees",
+								"tooltip": "How far to rotate, in degrees. Negative turns the other way; 720 spins twice."
+							},
+							"waypoints": {
+								"title": "Waypoints",
+								"tooltip": "A JSON array of angles to go through, such as [0, 45, -45, 0], or of {\"v\":45,\"duration\":100,\"hold\":200} objects. Replaces the value above."
+							}
+						}
+					},
+					"motion-fade": {
+						"title": "Fade",
+						"subtitle": "Fades the sprite in or out",
+						"states": {
+							"fadeTo": "Fade To",
+							"fadeBy": "Fade By"
+						},
+						"group": {
+							"return": "Return"
+						},
+						"io": {
+							"alpha": {
+								"title": "Opacity",
+								"tooltip": "The opacity to fade to, from 0 (invisible) to 1."
+							},
+							"alphaBy": {
+								"title": "Change",
+								"tooltip": "How much to change the opacity, from -1 to 1. Negative dims, positive brightens."
+							},
+							"waypoints": {
+								"title": "Waypoints",
+								"tooltip": "A JSON array of opacities to go through, such as [1, 0.2, 1], or of {\"v\":0.2,\"duration\":300,\"hold\":500} objects. Replaces the value above."
+							}
+						}
+					},
+					"motion-scale": {
+						"title": "Scale",
+						"subtitle": "Grows or shrinks the sprite",
+						"states": {
+							"scaleTo": "Scale To",
+							"scaleBy": "Scale By"
+						},
+						"group": {
+							"return": "Return"
+						},
+						"io": {
+							"scale": {
+								"title": "Scale",
+								"tooltip": "The size to scale to, per axis, as a multiple of the sprite's normal size."
+							},
+							"scaleBy": {
+								"title": "Change",
+								"tooltip": "How much to add to the token's scale, per axis. Negative shrinks."
+							},
+							"waypoints": {
+								"title": "Waypoints",
+								"tooltip": "A JSON array of scales to go through, such as [1, 1.5, 1] or [{\"x\":1,\"y\":1},{\"x\":1.2,\"y\":0.8}], or of {\"v\":1.5,\"duration\":200} objects. Replaces the value above."
+							}
+						}
+					},
+					"motion-tint": {
+						"title": "Tint",
+						"subtitle": "Tints the sprite a color",
+						"group": {
+							"return": "Return"
+						},
+						"io": {
+							"color": {
+								"title": "Color",
+								"tooltip": "The color to tint to, as a hex color such as #ff0000."
+							},
+							"waypoints": {
+								"title": "Waypoints",
+								"tooltip": "A JSON array of colors to sweep through, such as [\"#ffffff\", \"#ff0000\"], or of {\"v\":\"#ff0000\",\"duration\":100} objects. Replaces Color."
+							}
+						}
+					},
+					"motion-noise": {
+						"title": "Noise",
+						"subtitle": "Shakes the sprite",
+						"group": {
+							"direction": "Direction",
+							"fade": "Fade"
+						},
+						"io": {
+							"strength": {
+								"title": "Strength",
+								"tooltip": "How far each shake pushes the sprite, in pixels, per axis. Set an axis to 0 to shake only along the other."
+							},
+							"scaledToObject": {
+								"title": "Scaled to Token",
+								"tooltip": "Reads Strength as a fraction of the token's size, so 0.1 shakes it by a tenth of its width and height."
+							},
+							"rotationStrength": {
+								"title": "Rotation",
+								"tooltip": "How far the sprite twists back and forth, in degrees. Leave at 0 to skip."
+							},
+							"frequency": {
+								"title": "Frequency",
+								"tooltip": "Milliseconds between shakes. Lower is twitchier."
+							},
+							"duration": {
+								"title": "Duration",
+								"tooltip": "How long the shake lasts, in milliseconds. When the motion persists, this is the length of one loop."
+							},
+							"directionMin": {
+								"title": "Min Direction",
+								"tooltip": "Each shake goes in a random direction between Min and Max Direction, in degrees. 0 to 360 shakes every way."
+							},
+							"directionMax": {
+								"title": "Max Direction",
+								"tooltip": "The other end of the direction range, up to 720."
+							}
+						}
+					},
+					"motion-oscillate": {
+						"title": "Oscillate",
+						"subtitle": "Bobs, sways or pulses the sprite",
+						"group": {
+							"fade": "Fade",
+							"x": "X",
+							"y": "Y",
+							"rotation": "Rotation",
+							"scale": "Scale",
+							"alpha": "Opacity"
+						},
+						"io": {
+							"period": {
+								"title": "Period",
+								"tooltip": "Milliseconds for one full cycle of the wave."
+							},
+							"waveform": {
+								"title": "Waveform",
+								"tooltip": "Sine is smooth, Triangle ramps evenly, Square flips between the two ends."
+							},
+							"duration": {
+								"title": "Duration",
+								"tooltip": "How long it lasts, in milliseconds. Ignored when the motion persists, where it loops until ended."
+							},
+							"xAmplitude": {
+								"title": "Amplitude",
+								"tooltip": "How far the sprite swings left and right, in pixels. Leave at 0 to skip this axis."
+							},
+							"yAmplitude": {
+								"title": "Amplitude",
+								"tooltip": "How far the sprite swings up and down, in pixels. Leave at 0 to skip this axis."
+							},
+							"rotationAmplitude": {
+								"title": "Amplitude",
+								"tooltip": "How far the sprite rocks, in degrees. Leave at 0 to skip this axis."
+							},
+							"scaleAmplitude": {
+								"title": "Amplitude",
+								"tooltip": "How far the size swings around Baseline; 0.05 pulses between 0.95 and 1.05. Leave at 0 to skip this axis."
+							},
+							"alphaAmplitude": {
+								"title": "Amplitude",
+								"tooltip": "How far the opacity swings around Baseline. Leave at 0 to skip this axis."
+							},
+							"scaled": {
+								"title": "Scaled to Token",
+								"tooltip": "Reads Amplitude as a fraction of the token's size."
+							},
+							"baseline": {
+								"title": "Baseline",
+								"tooltip": "The value the wave swings around, 1 being normal."
+							},
+							"phase": {
+								"title": "Phase",
+								"tooltip": "Shifts where in the wave this axis starts, in degrees. Give X and Y phases 90 apart to trace a circle."
+							}
+						}
+					},
+					"end-motions": {
+						"title": "End Motions",
+						"subtitle": "Ends motions as part of the Sequence",
+						"io": {
+							"target": {
+								"title": "Target",
+								"tooltip": "The token whose motions to end. Connect a text to use a tile's or drawing's UUID. Leave unconnected to end motions on everything in the scene."
+							},
+							"name": {
+								"title": "Name",
+								"tooltip": "Only ends motions with this name. Leave empty to end all of them."
+							},
+							"settle": {
+								"title": "Settle",
+								"tooltip": "Milliseconds to ease back to normal over. At 0, the sprite snaps back at once."
+							}
+						}
+					}
 				}
 			},
 			"category": {
@@ -2425,6 +2805,9 @@
 				},
 				"canvasPan": {
 					"title": "Canvas Pan"
+				},
+				"motion": {
+					"title": "Motion"
 				}
 			}
 		}

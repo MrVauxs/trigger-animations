@@ -194,7 +194,7 @@ function centerOf(value: object): Point | undefined {
 	}
 }
 
-function namedLocationRef(sequence: Sequence | undefined, name: string): CrosshairLocationRef | undefined {
+export function namedLocationRef(sequence: Sequence | undefined, name: string): CrosshairLocationRef | undefined {
 	const offsets = (sequence as { nameOffsetMap?: Record<string, { source?: unknown }> | false } | undefined)?.nameOffsetMap;
 	const source = offsets ? offsets[name]?.source : undefined;
 	if (typeof source === "string")
