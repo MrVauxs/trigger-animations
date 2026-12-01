@@ -1,10 +1,7 @@
 {
 	"name": "Weapon Group: Sword",
-	"folder": "Weapons",
+	"folder": "Basic Animations",
 	"priority": 0,
-	"tags": [
-		"attack-roll"
-	],
 	"nodes": [
 		{
 			"id": "zwvWO50CXI44ObmF",
@@ -37,27 +34,6 @@
 			}
 		},
 		{
-			"type": "effect",
-			"position": {
-				"x": 981.7776878222768,
-				"y": -11.629621659793969
-			},
-			"id": "9Ny9laSD1AJY2y4E",
-			"inputs": {
-				"name": {
-					"connection": "mpa5CCtLfa7bjI71:outputs:sR6Cy5NKJKuZpmQg"
-				},
-				"origin": {
-					"connection": "mpa5CCtLfa7bjI71:outputs:qHvhdFqXb77u8E8o"
-				}
-			},
-			"outs": {
-				"out": {
-					"connection": "e9lcLUsF8nmzdJg7:ins:in"
-				}
-			}
-		},
-		{
 			"type": "extract-item",
 			"position": {
 				"x": 559.9999843445869,
@@ -66,22 +42,6 @@
 			"id": "mpa5CCtLfa7bjI71",
 			"custom": {
 				"outputs": {
-					"qHvhdFqXb77u8E8o": {
-						"id": "qHvhdFqXb77u8E8o",
-						"input": "uuid",
-						"label": "UUID",
-						"slug": "path",
-						"isArray": false,
-						"type": "text"
-					},
-					"sR6Cy5NKJKuZpmQg": {
-						"id": "sR6Cy5NKJKuZpmQg",
-						"input": "name",
-						"label": "Name",
-						"slug": "path",
-						"isArray": false,
-						"type": "text"
-					},
 					"QPWf9ZnV9bidhNIQ": {
 						"id": "QPWf9ZnV9bidhNIQ",
 						"input": "system.damage.die",
@@ -117,98 +77,6 @@
 			}
 		},
 		{
-			"type": "location",
-			"state": "targets",
-			"inputs": {
-				"effect": {
-					"connection": "9Ny9laSD1AJY2y4E:outputs:effect"
-				},
-				"location": {
-					"connection": "4gZJ8Gm9UjlhMc4G:outputs:source"
-				},
-				"attachTo": {
-					"value": true
-				},
-				"offset": {
-					"value": {
-						"x": -1.25,
-						"y": 0
-					}
-				},
-				"gridUnits": {
-					"value": true
-				},
-				"local": {
-					"value": true
-				}
-			},
-			"position": {
-				"x": 1267.5555584358076,
-				"y": -163.99815750230124
-			},
-			"id": "e9lcLUsF8nmzdJg7",
-			"outs": {
-				"out": {
-					"connection": "O6CdlUGUG4fVIrRY:ins:in"
-				}
-			}
-		},
-		{
-			"type": "file",
-			"inputs": {
-				"effect": {
-					"connection": "9Ny9laSD1AJY2y4E:outputs:effect"
-				},
-				"file": {
-					"connection": "O6CdlUGUG4fVIrRY:outputs:RgX9zjQqGgUUnOA7"
-				}
-			},
-			"position": {
-				"x": 1794.5926045014387,
-				"y": -174.9350707350145
-			},
-			"id": "HrjxmdV9fn6KEOE0",
-			"outs": {
-				"out": {
-					"connection": "2bt2cdnyg4ntLfaK:ins:in"
-				}
-			}
-		},
-		{
-			"type": "aim",
-			"state": "rotateTowards",
-			"inputs": {
-				"effect": {
-					"connection": "9Ny9laSD1AJY2y4E:outputs:effect"
-				},
-				"towards": {
-					"connection": "4gZJ8Gm9UjlhMc4G:outputs:target"
-				},
-				"missed": {
-					"connection": "2bt2cdnyg4ntLfaK:outputs:boolean"
-				},
-				"attachTo": {
-					"value": true
-				},
-				"offset": {
-					"value": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			"position": {
-				"x": 1998.465668183612,
-				"y": 47.45157051876333
-			},
-			"id": "mzztRWLWfGStDgf8",
-			"outs": {
-				"out": {
-					"connection": "7eJYxPPCfZY9S2YP:ins:in"
-				}
-			}
-		},
-		{
 			"type": "massloop",
 			"position": {
 				"x": 670.0002040592956,
@@ -225,67 +93,12 @@
 			},
 			"outs": {
 				"out": {
-					"connection": "9Ny9laSD1AJY2y4E:ins:in"
+					"connection": "O6CdlUGUG4fVIrRY:ins:in"
 				},
 				"outAfter": {
 					"connection": "kkkNTCli7BCyXs18:ins:in"
 				}
 			}
-		},
-		{
-			"type": "list-contains",
-			"position": {
-				"x": 1763.947319439657,
-				"y": 257.86251572489493
-			},
-			"id": "2bt2cdnyg4ntLfaK",
-			"inputs": {
-				"entry": {
-					"connection": "zwvWO50CXI44ObmF:outputs:9GG5oGEm2a9RAiZ5"
-				},
-				"list": {
-					"connection": "Kfd0h5Nepcqvhmyb:outputs:list"
-				}
-			},
-			"outs": {
-				"out": {
-					"connection": "mzztRWLWfGStDgf8:ins:in"
-				}
-			},
-			"state": "boolean"
-		},
-		{
-			"type": "list-value",
-			"position": {
-				"x": 1528.5714280097736,
-				"y": 281.619038677939
-			},
-			"id": "Kfd0h5Nepcqvhmyb",
-			"inputs": {
-				"entry": {
-					"value": "failure,criticalFailure"
-				}
-			}
-		},
-		{
-			"type": "scale",
-			"position": {
-				"x": 2291.33333021089,
-				"y": 45.33330611936992
-			},
-			"id": "7eJYxPPCfZY9S2YP",
-			"inputs": {
-				"effect": {
-					"connection": "9Ny9laSD1AJY2y4E:outputs:effect"
-				},
-				"considerTokenScale": {
-					"value": true
-				},
-				"objectScale": {
-					"value": 4
-				}
-			},
-			"state": "object"
 		},
 		{
 			"inputs": {
@@ -295,16 +108,16 @@
 			},
 			"type": "__variable_getter__",
 			"position": {
-				"x": 1354.3335223172303,
-				"y": -201.24995163893595
+				"x": 840,
+				"y": -40
 			},
 			"id": "trh2jQ3SsGJQbBjs"
 		},
 		{
 			"type": "execute-script",
 			"position": {
-				"x": 1518.6668353055115,
-				"y": -295.3332341096391
+				"x": 1000,
+				"y": -120
 			},
 			"id": "O6CdlUGUG4fVIrRY",
 			"custom": {
@@ -337,7 +150,44 @@
 			},
 			"outs": {
 				"out": {
-					"connection": "HrjxmdV9fn6KEOE0:ins:in"
+					"connection": "Qm7vT2xLpA9cK4rZ:ins:in"
+				}
+			}
+		},
+		{
+			"type": "ez-melee",
+			"position": {
+				"x": 1320,
+				"y": 40
+			},
+			"id": "Qm7vT2xLpA9cK4rZ",
+			"inputs": {
+				"source": {
+					"connection": "4gZJ8Gm9UjlhMc4G:outputs:source"
+				},
+				"target": {
+					"connection": "4gZJ8Gm9UjlhMc4G:outputs:target"
+				},
+				"file": {
+					"connection": "O6CdlUGUG4fVIrRY:outputs:RgX9zjQqGgUUnOA7"
+				},
+				"item": {
+					"connection": "zwvWO50CXI44ObmF:outputs:item"
+				},
+				"outcome": {
+					"connection": "zwvWO50CXI44ObmF:outputs:9GG5oGEm2a9RAiZ5"
+				},
+				"scale": {
+					"value": 4
+				},
+				"anchor": {
+					"value": {
+						"x": 0.3125,
+						"y": 0.5
+					}
+				},
+				"randomMirror": {
+					"value": false
 				}
 			}
 		}

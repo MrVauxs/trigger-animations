@@ -1,4 +1,5 @@
 {
+	"folder": "Basic Animations",
 	"priority": 0,
 	"nodes": [
 		{
@@ -363,9 +364,5 @@
 		}
 	},
 	"description": "<p>Animates when damaged by Force Barrage, Magic Missile or Force Bolt.</p><p><strong>Keywords:</strong> damage:force-barrage, damage:magic-missile, damage:force-bolt</p><p><em>Example Animation from Trigger Animations by @MrVauxs.</em></p>",
-	"folder": "Spells",
-	"id": "zydrP4NhKT1JPzru",
-	"tags": [
-		"action-posted"
-	]
+	"id": "zydrP4NhKT1JPzru"
 }

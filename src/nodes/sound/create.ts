@@ -6,6 +6,7 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 interface TInputs {
 	file?: string;
+	item?: Item;
 	name?: string;
 }
 interface TOutputs {
@@ -47,6 +48,12 @@ class SoundNode extends TriggerNode<
 				tooltip: this.localize("io.file.tooltip"),
 			},
 			{
+				key: "item",
+				type: "item",
+				label: this.localize("io.item.title"),
+				tooltip: this.localize("io.item.tooltip"),
+			},
+			{
 				key: "name",
 				type: "text",
 				label: this.localize("io.name.title"),
@@ -79,9 +86,15 @@ class SoundNode extends TriggerNode<
 		const sound = sequence.sound(file || undefined);
 		this.setOutputValue("sound", sound);
 
-		const name = await this.getInputValue("name");
+		// Name wins over the Item, so it can still be set by hand.
+		const item = await this.getInputValue("item");
+		const name = (await this.getInputValue("name")) || item?.name;
 		if (name)
 			sound.name(name);
+		if (item) {
+			// @ts-expect-error TODO: Fix Sequencer Types
+			sound.origin(item.uuid);
+		}
 
 		g.log("Sound Node", { sequence, file, name, sound });
 		g.end();

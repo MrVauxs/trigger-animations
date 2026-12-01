@@ -1,10 +1,7 @@
 {
 	"name": "Shield Cantrip",
-	"folder": "Spells",
+	"folder": "Basic Animations",
 	"priority": 0,
-	"tags": [
-		"pf2e"
-	],
 	"nodes": [
 		{
 			"id": "cmlqRAbNU6Qhyhgz",

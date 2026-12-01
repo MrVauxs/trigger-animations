@@ -5,6 +5,7 @@ import { devGroup } from "$lib/utils";
 const { TriggerNode } = globalThis.triggerEngine;
 
 interface TInputs {
+	item?: Item;
 	name?: string;
 	// TODO: Create Item+Actor+Token UUID entry and converter from Item and Target to UUID entry
 	origin?: string;
@@ -42,6 +43,12 @@ class EffectNode extends TriggerNode<
 	static override get defineInputs(): T.InputEntrySchemaSource[] | null {
 		return [
 			{
+				key: "item",
+				type: "item",
+				label: this.localize("io.item.title"),
+				tooltip: this.localize("io.item.tooltip"),
+			},
+			{
 				key: "name",
 				type: "text",
 				label: this.localize("io.name.title"),
@@ -78,11 +85,13 @@ class EffectNode extends TriggerNode<
 		const effect = sequence.effect();
 		this.setOutputValue("effect", effect);
 
-		const name = await this.getInputValue("name");
+		// Name and Origin win over the Item, so either can still be set by hand.
+		const item = await this.getInputValue("item");
+		const name = (await this.getInputValue("name")) || item?.name;
 		if (name)
 			effect.name(name);
 
-		const origin = await this.getInputValue("origin");
+		const origin = (await this.getInputValue("origin")) || item?.uuid;
 		if (origin)
 			effect.origin(origin);
 

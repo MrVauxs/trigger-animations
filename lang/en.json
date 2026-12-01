@@ -181,6 +181,10 @@
 								"title": "Rotation",
 								"tooltip": "Additional rotation in degrees. Most effects face left to right, so positive rotation turns them clockwise."
 							},
+							"randomRotation": {
+								"title": "Random Rotation",
+								"tooltip": "Turns the effect to a random angle, so a marker that plays often does not look the same every time."
+							},
 							"file": {
 								"title": "File",
 								"tooltip": "The effect file to play (a raw path or a Sequencer database path)."
@@ -188,6 +192,14 @@
 							"item": {
 								"title": "Item",
 								"tooltip": "The item that caused the effect. Fills in the effect's name and origin."
+							},
+							"fadeIn": {
+								"title": "Fade In",
+								"tooltip": "Milliseconds the effect takes to fade in. Leave at 0 to skip."
+							},
+							"fadeOut": {
+								"title": "Fade Out",
+								"tooltip": "Milliseconds the effect takes to fade out when it ends. Leave at 0 to skip."
 							},
 							"document": {
 								"title": "Document",
@@ -218,6 +230,10 @@
 					"ez-ranged": {
 						"title": "EZ Ranged",
 						"subtitle": "Premade projectile effect",
+						"group": {
+							"impact": "Impact",
+							"return": "Return"
+						},
 						"io": {
 							"source": {
 								"title": "Source",
@@ -239,6 +255,30 @@
 								"title": "Outcome",
 								"tooltip": "The degree of success of the attack. Failures and critical failures make the projectile miss."
 							},
+							"impactFile": {
+								"title": "File",
+								"tooltip": "An effect played where the projectile lands, on the target or beside it on a miss. Leave empty to skip."
+							},
+							"impactScale": {
+								"title": "Scale",
+								"tooltip": "Scales the impact relative to the target's size (1 = match). Leave at 0 to keep the file's own size."
+							},
+							"impactDelay": {
+								"title": "Delay",
+								"tooltip": "Milliseconds between the projectile finishing and the impact and return starting. Negative values start them early, which most projectiles need, since they fade out after hitting."
+							},
+							"returnFile": {
+								"title": "File",
+								"tooltip": "An effect stretched from where the projectile landed back to the source, like a returning dagger. Leave empty to skip."
+							},
+							"impact": {
+								"title": "Impact",
+								"tooltip": "The impact effect, when Impact File is set."
+							},
+							"return": {
+								"title": "Return",
+								"tooltip": "The return effect, when Return File is set."
+							},
 							"waitUntilFinished": {
 								"title": "Wait Until Finished",
 								"tooltip": "Wait for the effect to finish before continuing the Sequence."
@@ -246,6 +286,94 @@
 							"waitDelay": {
 								"title": "Wait Delay",
 								"tooltip": "With Wait Until Finished enabled, adjusts the wait by this many milliseconds; negative values continue early. Otherwise, positive values delay the effect's start."
+							}
+						}
+					},
+					"ez-melee": {
+						"title": "EZ Melee",
+						"subtitle": "Premade melee swing",
+						"io": {
+							"source": {
+								"title": "Source",
+								"tooltip": "Who swings. Usually the attacker; the swing follows them if they are a token."
+							},
+							"target": {
+								"title": "Target",
+								"tooltip": "What the swing is aimed at. Usually the token being attacked."
+							},
+							"file": {
+								"title": "File",
+								"tooltip": "The effect file to play (a raw path or a Sequencer database path)."
+							},
+							"item": {
+								"title": "Item",
+								"tooltip": "The weapon or item used. Fills in the effect's name and origin."
+							},
+							"outcome": {
+								"title": "Outcome",
+								"tooltip": "The degree of success of the attack. Failures and critical failures make the swing miss."
+							},
+							"scale": {
+								"title": "Scale",
+								"tooltip": "Scales the swing relative to the source's size. Melee art is usually drawn about four times the size of the token."
+							},
+							"anchor": {
+								"title": "Anchor",
+								"tooltip": "Where on the effect the source sits, from 0,0 (top left) to 1,1 (bottom right). The default places the source a little left of center, so the swing reaches past them."
+							},
+							"randomMirror": {
+								"title": "Random Mirror",
+								"tooltip": "Randomly flips the swing vertically, so repeated attacks do not all swing the same way."
+							},
+							"waitUntilFinished": {
+								"title": "Wait Until Finished",
+								"tooltip": "Wait for the effect to finish before continuing the Sequence."
+							},
+							"waitDelay": {
+								"title": "Wait Delay",
+								"tooltip": "With Wait Until Finished enabled, adjusts the wait by this many milliseconds; negative values continue early. Otherwise, positive values delay the effect's start."
+							}
+						}
+					},
+					"ez-sound": {
+						"title": "EZ Sound",
+						"subtitle": "Premade sound",
+						"io": {
+							"location": {
+								"title": "Location",
+								"tooltip": "Where the sound plays from, so it gets quieter with distance. Leave unconnected for everyone to hear it at full volume."
+							},
+							"moveTowards": {
+								"title": "Move Towards",
+								"tooltip": "Moves the sound from its Location towards this, like a projectile flying past. Needs a Location."
+							},
+							"file": {
+								"title": "File",
+								"tooltip": "The sound file to play (a raw path or a Sequencer database path)."
+							},
+							"item": {
+								"title": "Item",
+								"tooltip": "The item that caused the sound. Fills in the sound's name and origin."
+							},
+							"volume": {
+								"title": "Volume",
+								"tooltip": "How loud the sound plays, from 0 to 1. Sequencer's default is 0.8."
+							},
+							"radius": {
+								"title": "Radius",
+								"tooltip": "How far from its Location the sound can be heard, in the scene's distance units (usually feet)."
+							},
+							"sound": {
+								"title": "Sound",
+								"tooltip": "The individual Sound section that can be modified by other nodes regardless of order."
+							},
+							"waitUntilFinished": {
+								"title": "Wait Until Finished",
+								"tooltip": "Wait for the sound to finish before continuing the Sequence."
+							},
+							"waitDelay": {
+								"title": "Wait Delay",
+								"tooltip": "With Wait Until Finished enabled, adjusts the wait by this many milliseconds; negative values continue early. Otherwise, positive values delay the sound's start."
 							}
 						}
 					},
@@ -413,6 +541,40 @@
 							}
 						}
 					},
+					"template-info": {
+						"title": "Template Info",
+						"subtitle": "Where a template is and where it points",
+						"io": {
+							"template": {
+								"title": "Template",
+								"tooltip": "The measured-template region to read."
+							},
+							"center": {
+								"title": "Center",
+								"tooltip": "The middle of the template's area. For cones and lines, this is partway along them, not their starting point."
+							},
+							"origin": {
+								"title": "Origin",
+								"tooltip": "Where the template starts: the point of a cone, the start of a line, or the middle of a burst."
+							},
+							"end": {
+								"title": "End",
+								"tooltip": "The far end of a cone or line, along its Direction. Empty for other shapes."
+							},
+							"direction": {
+								"title": "Direction",
+								"tooltip": "The way a cone or line points, in degrees, with 0 facing right and angles turning clockwise."
+							},
+							"distance": {
+								"title": "Distance",
+								"tooltip": "The template's radius, or its length for lines, in grid squares."
+							},
+							"shape": {
+								"title": "Shape",
+								"tooltip": "The template's area type as pf2e records it (burst, cone, emanation, line), or the region's shape type when pf2e has none."
+							}
+						}
+					},
 					"massloop": {
 						"title": "Mass Loop",
 						"states": {
@@ -434,6 +596,10 @@
 							},
 							"sources": {
 								"title": "Sources"
+							},
+							"useSource": {
+								"title": "Use Source if no Targets",
+								"tooltip": "When there are no targets, loops over the sources instead. Useful for things that affect the user when nothing is targeted, like drinking a potion."
 							},
 							"source": {
 								"title": "Source"
@@ -469,6 +635,10 @@
 						"title": "Effect",
 						"subtitle": "Starts a Sequencer effect",
 						"io": {
+							"item": {
+								"title": "Item",
+								"tooltip": "The item that caused the effect. Fills in Name and Origin when they are left empty."
+							},
 							"name": {
 								"title": "Name",
 								"tooltip": "Causes the effect’s position to be stored and can then be used with other nodes to refer to previous effects’ locations."
@@ -555,6 +725,10 @@
 								"title": "File",
 								"tooltip": "Sound file path (a raw path or a Sequencer database path). Can also be set with the File node."
 							},
+							"item": {
+								"title": "Item",
+								"tooltip": "The item that caused the sound. Fills in its origin, and its Name when that is left empty."
+							},
 							"name": {
 								"title": "Name",
 								"tooltip": "Stores the sound's position so later sections can reference it by name."
@@ -630,6 +804,28 @@
 							"code": {
 								"title": "Code",
 								"tooltip": "JavaScript run as a sequence step. Inside the function, `this` is the Sequence, so you can call this.effect(), this.wait(), etc. to extend it. Leave empty to skip."
+							}
+						}
+					},
+					"end-effects": {
+						"title": "End Effects",
+						"subtitle": "Ends playing effects",
+						"io": {
+							"target": {
+								"title": "Target",
+								"tooltip": "Only ends effects on this token or region."
+							},
+							"item": {
+								"title": "Item",
+								"tooltip": "Only ends effects whose origin is this item, as set by an Item input on another node."
+							},
+							"origin": {
+								"title": "Origin",
+								"tooltip": "Only ends effects with this origin, usually an item's UUID. Used instead of Item when both are set."
+							},
+							"name": {
+								"title": "Name",
+								"tooltip": "Only ends effects with this name."
 							}
 						}
 					},
@@ -739,11 +935,15 @@
 					},
 					"motion": {
 						"title": "Motion",
-						"subtitle": "Moves, spins, fades or shakes a token without changing it",
+						"subtitle": "Moves a token without changing it",
 						"io": {
 							"target": {
 								"title": "Target",
 								"tooltip": "The token to animate. Connect a text to use the UUID or ID of a token, tile or drawing instead."
+							},
+							"item": {
+								"title": "Item",
+								"tooltip": "The item that caused the motion. Fills in its origin, and its Name when that is left empty."
 							},
 							"name": {
 								"title": "Name",
@@ -1262,7 +1462,7 @@
 							},
 							"masks": {
 								"title": "Masks",
-								"tooltip": "Tokens, tiles or regions the effect is masked to. Each entry adds a mask."
+								"tooltip": "Tokens, tiles, regions or PIXI Shapes the effect is masked to. Each entry adds a mask."
 							},
 							"maskToSource": {
 								"title": "Mask To Source",
@@ -2427,6 +2627,72 @@
 							}
 						}
 					},
+					"is-miss": {
+						"title": "Is Miss",
+						"subtitle": "Whether an attack missed",
+						"io": {
+							"outcome": {
+								"title": "Outcome",
+								"tooltip": "The attack's degree of success, usually the Outcome output of the event."
+							},
+							"missed": {
+								"title": "Missed",
+								"tooltip": "True for a failure or critical failure. Connect it to an Aim node's Missed."
+							}
+						}
+					},
+					"pixi-shape": {
+						"title": "PIXI Shape",
+						"subtitle": "A shape to mask effects to",
+						"states": {
+							"circle": "Circle",
+							"rectangle": "Rectangle",
+							"polygon": "Polygon",
+							"walls": "Walls"
+						},
+						"io": {
+							"location": {
+								"title": "Location",
+								"tooltip": "The shape's center: a token, region or point. Leave empty to place the shape by Offset alone. Named locations do not work here, as they are only known once the Sequence plays."
+							},
+							"offset": {
+								"title": "Offset",
+								"tooltip": "Moves the shape away from its Location. With no Location, this is the shape's center in scene coordinates."
+							},
+							"gridUnits": {
+								"title": "Grid Units",
+								"tooltip": "Reads Offset, sizes and points in grid squares instead of pixels."
+							},
+							"radius": {
+								"title": "Radius",
+								"tooltip": "How far the circle reaches from its center."
+							},
+							"width": {
+								"title": "Width",
+								"tooltip": "The rectangle's width, centered on its Location."
+							},
+							"height": {
+								"title": "Height",
+								"tooltip": "The rectangle's height, centered on its Location."
+							},
+							"points": {
+								"title": "Points",
+								"tooltip": "The polygon's corners as x,y pairs around its Location, e.g. 0,-1 1,1 -1,1 for a triangle. Needs at least three."
+							},
+							"wallType": {
+								"title": "Blocked By",
+								"tooltip": "Which walls cut the shape off, going by each wall's Sight, Sound, Movement or Light setting. The walls are read once when the trigger runs, so unlike Visibility's Constrained By Walls, the shape does not change when a door opens later."
+							},
+							"wallRadius": {
+								"title": "Radius",
+								"tooltip": "How far the shape reaches from its Location. Leave at 0 for no limit."
+							},
+							"shape": {
+								"title": "Shape",
+								"tooltip": "The shape, placed where its Location was when the trigger ran. Connect it to a Visibility node's Masks."
+							}
+						}
+					},
 					"get-quality": {
 						"title": "Get Quality",
 						"subtitle": "Reads TA's quality setting",
@@ -2751,7 +3017,7 @@
 							},
 							"phase": {
 								"title": "Phase",
-								"tooltip": "Shifts where in the wave this axis starts, in degrees. Give X and Y phases 90 apart to trace a circle."
+								"tooltip": "Shifts where in the wave this axis starts, in degrees. With a Sine wave and equal amplitudes, X and Y phases 90 apart trace a circle. Phases other than 0 or 180 start the token away from its resting spot, so add a Fade In to avoid a jump."
 							}
 						}
 					},

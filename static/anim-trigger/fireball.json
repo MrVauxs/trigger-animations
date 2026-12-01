@@ -1,11 +1,7 @@
 {
 	"name": "Fireball",
-	"folder": "Spells",
+	"folder": "Basic Animations",
 	"priority": 0,
-	"tags": [
-		"template",
-		"local"
-	],
 	"nodes": [
 		{
 			"id": "cQ4T2clnTJ2z70XX",
@@ -33,143 +29,82 @@
 			},
 			"outs": {
 				"out": {
-					"connection": "yrj2uPt3khcsH3UF:ins:in"
-				}
-			}
-		},
-		{
-			"type": "extract-item",
-			"position": {
-				"x": 694.5897421569692,
-				"y": 194.23335590362547
-			},
-			"id": "yrj2uPt3khcsH3UF",
-			"custom": {
-				"outputs": {
-					"zZlfyqWnDi4qyRui": {
-						"id": "zZlfyqWnDi4qyRui",
-						"input": "name",
-						"label": "Name",
-						"slug": "path",
-						"isArray": false,
-						"type": "text"
-					},
-					"YYCymq4nW7jlJYwU": {
-						"id": "YYCymq4nW7jlJYwU",
-						"input": "uuid",
-						"label": "UUID",
-						"slug": "path",
-						"isArray": false,
-						"type": "text"
-					}
-				}
-			},
-			"inputs": {
-				"input": {
-					"connection": "cQ4T2clnTJ2z70XX:outputs:item"
-				}
-			},
-			"outs": {
-				"out": {
-					"connection": "kMn5MlQ9xR1cqy46:ins:in"
-				}
-			}
-		},
-		{
-			"type": "effect",
-			"position": {
-				"x": 926.5897249274693,
-				"y": 175.16667652130127
-			},
-			"id": "kMn5MlQ9xR1cqy46",
-			"inputs": {
-				"name": {
-					"connection": "yrj2uPt3khcsH3UF:outputs:zZlfyqWnDi4qyRui"
-				},
-				"origin": {
-					"connection": "yrj2uPt3khcsH3UF:outputs:YYCymq4nW7jlJYwU"
-				}
-			},
-			"outs": {
-				"out": {
-					"connection": "fE0NZjyKJ9G7W7F6:ins:in"
-				}
-			}
-		},
-		{
-			"type": "file",
-			"inputs": {
-				"effect": {
-					"connection": "kMn5MlQ9xR1cqy46:outputs:effect"
-				},
-				"file": {
-					"value": "jb2a.fireball.explosion.orange"
-				}
-			},
-			"position": {
-				"x": 1295.33331976077,
-				"y": 90.25002002716064
-			},
-			"id": "fE0NZjyKJ9G7W7F6",
-			"outs": {
-				"out": {
-					"connection": "xs7iLq9hzxYOTYOc:ins:in"
-				}
-			}
-		},
-		{
-			"type": "location",
-			"state": "targets",
-			"inputs": {
-				"effect": {
-					"connection": "kMn5MlQ9xR1cqy46:outputs:effect"
-				},
-				"location": {
-					"connection": "cQ4T2clnTJ2z70XX:outputs:MWUBRl5UO1EKczQU"
-				}
-			},
-			"position": {
-				"x": 1292.6666633769755,
-				"y": 283.4833940505981
-			},
-			"id": "xs7iLq9hzxYOTYOc",
-			"outs": {
-				"out": {
-					"connection": "bHiknSSrgUd6sHKK:ins:in"
+					"connection": "opKEgtdacZRsTGL0:ins:in"
 				}
 			}
 		},
 		{
 			"type": "play",
 			"position": {
-				"x": 1830.922854432698,
-				"y": 286.4999563694
+				"x": 1162.8488187881667,
+				"y": 216.87031994731632
 			},
 			"id": "stsDzcixyehs1bhi"
 		},
 		{
-			"type": "scale",
+			"type": "ez-template",
 			"position": {
-				"x": 1550.4444650584637,
-				"y": 282.00006389617874
+				"x": 931.6295844184023,
+				"y": 215.7037099442933
 			},
-			"id": "bHiknSSrgUd6sHKK",
+			"id": "pIhDAo8QHLmtuT5E",
 			"inputs": {
-				"effect": {
-					"connection": "kMn5MlQ9xR1cqy46:outputs:effect"
+				"template": {
+					"connection": "cQ4T2clnTJ2z70XX:outputs:MWUBRl5UO1EKczQU"
 				},
-				"objectScale": {
+				"scale": {
 					"value": 1.5
+				},
+				"file": {
+					"value": "jb2a.fireball.explosion.orange"
+				},
+				"item": {
+					"connection": "cQ4T2clnTJ2z70XX:outputs:item"
 				}
 			},
 			"outs": {
 				"out": {
 					"connection": "stsDzcixyehs1bhi:ins:in"
 				}
+			}
+		},
+		{
+			"type": "ez-ranged",
+			"position": {
+				"x": 651.3333129882812,
+				"y": 202.66670049055023
 			},
-			"state": "object"
+			"id": "opKEgtdacZRsTGL0",
+			"inputs": {
+				"file": {
+					"value": "jb2a.fireball.beam.orange"
+				},
+				"waitUntilFinished": {
+					"value": true
+				},
+				"sourceSoundFile": {
+					"value": "ggg-sfx.magic.fire.fireball.01.large.cast.02"
+				},
+				"source": {
+					"connection": "cQ4T2clnTJ2z70XX:outputs:sources"
+				},
+				"target": {
+					"connection": "cQ4T2clnTJ2z70XX:outputs:MWUBRl5UO1EKczQU"
+				},
+				"item": {
+					"connection": "cQ4T2clnTJ2z70XX:outputs:item"
+				},
+				"waitDelay": {
+					"value": -17000
+				}
+			},
+			"outs": {
+				"out": {
+					"connection": "pIhDAo8QHLmtuT5E:ins:in"
+				}
+			}
 		}
 	],
-	"id": "72Hpvo77HylvlEpK",
+	"id": "aggumzuuzp85Pz16",
 	"description": "<p>Animates on Fireball template placement. Has different animation quality variants.</p><p><strong>Keywords:</strong> fireball</p><p><em>Example Animation from Trigger Animations by @MrVauxs.</em></p>"
 }

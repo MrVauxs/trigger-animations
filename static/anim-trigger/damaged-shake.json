@@ -1,0 +1,89 @@
+{
+	"name": "Damaged Shake",
+	"folder": "Basic Animations",
+	"description": "<p>Animates when a token is damaged.</p><p><strong>Keywords:</strong> damage:*</p><p><em>Example Animation from Trigger Animations by @MrVauxs.</em></p>",
+	"priority": 0,
+	"nodes": [
+		{
+			"id": "5TrDnAGGlUoC4Sye",
+			"position": {
+				"x": 370,
+				"y": 206.66668679631255
+			},
+			"type": "animation-event",
+			"inputs": {
+				"name": {
+					"value": "damage:*"
+				}
+			},
+			"outs": {
+				"out": {
+					"connection": "voDCo8P6ZtNyT0xS:ins:in"
+				}
+			}
+		},
+		{
+			"type": "motion",
+			"position": {
+				"x": 623.9999389648438,
+				"y": 206.0000438887065
+			},
+			"id": "voDCo8P6ZtNyT0xS",
+			"inputs": {
+				"target": {
+					"connection": "5TrDnAGGlUoC4Sye:outputs:targets"
+				},
+				"name": {
+					"connection": "5TrDnAGGlUoC4Sye:outputs:matchedName"
+				}
+			},
+			"outs": {
+				"out": {
+					"connection": "y5MLBbSmYyRi9Q5a:ins:in"
+				}
+			}
+		},
+		{
+			"type": "motion-oscillate",
+			"inputs": {
+				"motion": {
+					"connection": "voDCo8P6ZtNyT0xS:outputs:motion"
+				},
+				"fadeOutDuration": {
+					"value": 700
+				},
+				"period": {
+					"value": 130
+				},
+				"xScaled": {
+					"value": true
+				},
+				"xAmplitude": {
+					"value": 0.1
+				},
+				"xPhase": {
+					"value": 90
+				}
+			},
+			"position": {
+				"x": 920.6666870117188,
+				"y": 206.9166671942419
+			},
+			"id": "y5MLBbSmYyRi9Q5a",
+			"outs": {
+				"out": {
+					"connection": "OPPUe1LMH41YkhSF:ins:in"
+				}
+			}
+		},
+		{
+			"type": "play",
+			"position": {
+				"x": 1171.2563899113582,
+				"y": 206.49998097952422
+			},
+			"id": "OPPUe1LMH41YkhSF"
+		}
+	],
+	"id": "6SW915z6VBxcBUUF"
+}

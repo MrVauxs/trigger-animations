@@ -1,7 +1,7 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { requestNamedLocation } from "$lib/namedLocations";
 import { createQueuedSequence } from "$lib/sequenceQueue";
-import { devGroup, moduleWarn } from "$lib/utils";
+import { devGroup, isMissOutcome, moduleWarn } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
@@ -23,12 +23,18 @@ interface TInputs {
 	item?: Item;
 	attachTo: boolean;
 	outcome: string;
+	impactFile: string;
+	impactScale: number;
+	impactDelay: number;
+	returnFile: string;
 	waitUntilFinished: boolean;
 	waitDelay: number;
 }
 
 interface TOutputs {
 	effect?: EffectSection;
+	impact?: EffectSection;
+	return?: EffectSection;
 }
 
 class EZRangedNode extends TriggerNode<
@@ -89,6 +95,10 @@ class EZRangedNode extends TriggerNode<
 				...this.io("outcome"),
 				field: { type: "select", default: "", options: OUTCOME_OPTIONS },
 			},
+			{ key: "impactFile", type: "text", ...this.io("impactFile"), group: "impact", field: { default: "" } },
+			{ key: "impactScale", type: "number", ...this.io("impactScale"), group: "impact", field: { default: 1, min: 0 } },
+			{ key: "impactDelay", type: "number", ...this.io("impactDelay"), group: "impact", field: { default: 0 } },
+			{ key: "returnFile", type: "text", ...this.io("returnFile"), group: "return", field: { default: "" } },
 			{ key: "waitUntilFinished", type: "boolean", ...this.io("waitUntilFinished") },
 			{ key: "waitDelay", type: "number", ...this.io("waitDelay"), field: { default: 0 } },
 		];
@@ -97,6 +107,8 @@ class EZRangedNode extends TriggerNode<
 	static override get defineOutputs(): T.OutputEntrySchemaSource[] | null {
 		return [
 			{ key: "effect", type: "effect", ...this.sharedIo("effect") },
+			{ key: "impact", type: "effect", ...this.io("impact") },
+			{ key: "return", type: "effect", ...this.io("return") },
 		];
 	}
 
@@ -155,8 +167,7 @@ class EZRangedNode extends TriggerNode<
 		}
 
 		if (target) {
-			const outcome = await this.getInputValue("outcome");
-			if (outcome.toLowerCase().includes("fail"))
+			if (isMissOutcome(await this.getInputValue("outcome")))
 				effect.missed(true);
 
 			effect.stretchTo(target);
@@ -164,9 +175,43 @@ class EZRangedNode extends TriggerNode<
 			moduleWarn(`[${this.type}] no target; skipping stretchTo`);
 		}
 
+		// The section the rest of the Sequence waits on: the last one this node adds.
+		let last = effect;
+		const impactFile = (await this.getInputValue("impactFile"))?.trim();
+		const returnFile = (await this.getInputValue("returnFile"))?.trim();
+		if (target && (impactFile || returnFile)) {
+			// The impact and return find where the projectile landed by its name, which covers a miss too.
+			// Sequencer keeps the first effect registered under a name, so every projectile gets its own.
+			const landing = `ez-ranged-${foundry.utils.randomID()}`;
+			effect.name(landing);
+			effect.waitUntilFinished(await this.getInputValue("impactDelay"));
+
+			// Both play once the projectile lands, so a return does not wait for the impact to end.
+			if (impactFile) {
+				const impact = sequence.effect().file(impactFile).atLocation(landing);
+				if (item)
+					impact.origin(item.uuid);
+				const impactScale = await this.getInputValue("impactScale");
+				if (impactScale > 0)
+					impact.scaleToObject(impactScale);
+				this.setOutputValue("impact", impact);
+				last = impact;
+			}
+
+			if (returnFile && source) {
+				const back = sequence.effect().file(returnFile).atLocation(landing).stretchTo(source);
+				if (item)
+					back.origin(item.uuid);
+				this.setOutputValue("return", back);
+				last = back;
+			} else if (returnFile) {
+				moduleWarn(`[${this.type}] no source to return to; skipping the return`);
+			}
+		}
+
 		const waitDelay = await this.getInputValue("waitDelay");
 		if (await this.getInputValue("waitUntilFinished"))
-			effect.waitUntilFinished(waitDelay);
+			last.waitUntilFinished(waitDelay);
 		else if (waitDelay > 0)
 			effect.delay(waitDelay);
 

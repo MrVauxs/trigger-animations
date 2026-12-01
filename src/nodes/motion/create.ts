@@ -9,6 +9,7 @@ type Persist = "" | "persist" | "untilUpdate";
 
 interface TInputs {
 	target?: PositionSource;
+	item?: Item;
 	name?: string;
 	persist: Persist;
 	zIndex: number;
@@ -57,6 +58,7 @@ class MotionNode extends TriggerNode<
 	static override get defineInputs(): T.InputEntrySchemaSource[] | null {
 		return [
 			{ key: "target", type: "position", ...this.io("target") },
+			{ key: "item", type: "item", ...this.io("item") },
 			{ key: "name", type: "text", ...this.io("name") },
 			{
 				key: "persist",
@@ -113,9 +115,15 @@ class MotionNode extends TriggerNode<
 			abortQueuedSection(this, motion);
 		}
 
-		const name = await this.getInputValue("name");
+		// Name wins over the Item, so it can still be set by hand.
+		const item = await this.getInputValue("item");
+		const name = (await this.getInputValue("name")) || item?.name;
 		if (name)
 			motion.name(name);
+		if (item) {
+			// @ts-expect-error TODO: Fix Sequencer Types
+			motion.origin(item.uuid);
+		}
 
 		const persist = await this.getInputValue("persist");
 		if (persist === "persist")

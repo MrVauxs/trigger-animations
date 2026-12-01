@@ -1,6 +1,20 @@
-# Unreleased
-- Bump minimum Sequencer version to 4.3.
+# 1.0.0 - "Christmas, just a month away!"
+- Bumped minimum Sequencer version to 4.3.1.
+- Bumped minimum Trigger Engine version to 1.8.0.
+- Moved all Trigger Animations example triggers to "Basic Animations" folder.
+- (Triggers) Added "Damaged Shake" basic animation, showcasing Motion nodes.
+- (Triggers) Modified "Fireball" to use EZ Template and EZ Ranged nodes.
+- (Triggers) Modified "Weapon Group: Sword" to use the EZ Melee node.
 - (Nodes) Added Motion nodes for Sequencer's new Motion section: Motion, Move, Rotate, Fade, Scale, Tint, Noise, Oscillate, Flow, Users and End Motions.
+- (Nodes) Added a PIXI Shape node, which makes a circle, rectangle, polygon, or wall-bounded shape to connect to the Visibility node's Masks.
+- (Nodes) Added EZ Melee and EZ Sound nodes.
+- (Nodes) EZ Ranged can play an Impact effect where the projectile lands, and a Return effect from there back to the source.
+- (Nodes) Added Fade In, Fade Out and Random Rotation inputs to EZ Effect.
+- (Nodes) Added a Template Info node, which outputs a template's center, origin, end, direction, distance and shape.
+- (Nodes) Added an Is Miss node, which turns an attack's outcome into the boolean that Aim's Missed input takes.
+- (Nodes) Added an End Effects node, which ends playing effects by target, item, origin or name.
+- (Nodes) Added an Item input to the Effect, Sound and Motion nodes, which fills in their name and origin.
+- (Nodes) Added a "Use Source if no Targets" option to the Mass Loop node.
 
 # 0.10.0 - "Sike"
 - (Nodes) Brought back the Crosshair and Pick Location nodes, along with the Crosshair Shape, Appearance and Behavior nodes.

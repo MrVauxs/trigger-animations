@@ -11,10 +11,13 @@ interface TInputs {
 	target?: PositionSource;
 	rotateTowards?: PositionSource;
 	rotation: number;
+	randomRotation: boolean;
 	file: string;
 	item?: Item;
 	document?: unknown;
 	scale: number;
+	fadeIn: number;
+	fadeOut: number;
 	persist: boolean;
 	persistTokenPrototype: boolean;
 	attachTo: boolean;
@@ -71,6 +74,7 @@ class EZEffectNode extends TriggerNode<"out", TInputs, TOutputs> {
 			{ key: "target", type: "position", ...this.io("target") },
 			{ key: "rotateTowards", type: "position", ...this.io("rotateTowards") },
 			{ key: "rotation", type: "number", ...this.io("rotation"), field: { default: 0 } },
+			{ key: "randomRotation", type: "boolean", ...this.io("randomRotation") },
 			{ key: "file", type: "text", ...this.io("file"), field: { default: "" } },
 			{ key: "item", type: "item", ...this.io("item") },
 			{ key: "document", type: "any", ...this.io("document") },
@@ -80,6 +84,8 @@ class EZEffectNode extends TriggerNode<"out", TInputs, TOutputs> {
 				...this.io("scale"),
 				field: { default: 1, min: 0 },
 			},
+			{ key: "fadeIn", type: "number", ...this.io("fadeIn"), field: { default: 0, min: 0 } },
+			{ key: "fadeOut", type: "number", ...this.io("fadeOut"), field: { default: 0, min: 0 } },
 			{ key: "persist", type: "boolean", ...this.io("persist"), field: { default: true } },
 			{
 				key: "persistTokenPrototype",
@@ -165,10 +171,20 @@ class EZEffectNode extends TriggerNode<"out", TInputs, TOutputs> {
 		const rotation = await this.getInputValue("rotation");
 		if (rotation !== 0)
 			effect.rotate(rotation);
+		if (await this.getInputValue("randomRotation"))
+			effect.randomRotation();
 
 		const scale = await this.getInputValue("scale");
 		if (scale > 0)
 			effect.scaleToObject(scale);
+
+		// Eases out when appearing and in when disappearing, so both ends read as soft. A Visibility node can override them.
+		const fadeIn = await this.getInputValue("fadeIn");
+		if (fadeIn > 0)
+			effect.fadeIn(fadeIn, { ease: "easeOutCubic" });
+		const fadeOut = await this.getInputValue("fadeOut");
+		if (fadeOut > 0)
+			effect.fadeOut(fadeOut, { ease: "easeInCubic" });
 
 		if (await this.getInputValue("persist")) {
 			effect.persist(true, {

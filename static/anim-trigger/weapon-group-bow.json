@@ -1,10 +1,7 @@
 {
 	"name": "Weapon Group: Bow",
-	"folder": "Weapons",
+	"folder": "Basic Animations",
 	"priority": 0,
-	"tags": [
-		"attack-roll"
-	],
 	"nodes": [
 		{
 			"id": "zwvWO50CXI44ObmF",

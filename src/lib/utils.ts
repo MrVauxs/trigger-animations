@@ -87,3 +87,7 @@ export function getMajorMinor(version: string): string | null {
 		return null;
 	return `${match[1]}.${match[2]}`;
 }
+/** Whether a PF2e degree of success ("failure", "criticalFailure", ...) counts as a miss. */
+export function isMissOutcome(outcome: string | undefined): boolean {
+	return !!outcome && outcome.toLowerCase().includes("fail");
+}

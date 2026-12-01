@@ -79,7 +79,7 @@ class MotionOscillateNode extends MotionModifierNode<TInputs> {
 				type: "number",
 				...this.io(`${axis}Amplitude`),
 				group: axis,
-				field: { default: 0, step: axis === "scale" || axis === "alpha" ? 0.01 : 1 },
+				field: { default: 0, step: 0.01 },
 			},
 			...(scaled ? [{ key: `${axis}Scaled`, type: "boolean", ...this.io("scaled"), group: axis }] : []),
 			...(baseline
@@ -95,8 +95,10 @@ class MotionOscillateNode extends MotionModifierNode<TInputs> {
 			const amplitude = await this.getInputValue(`${axis}Amplitude` as const);
 			if (!amplitude)
 				continue;
+			// Wrapped into [0, 360] because Sequencer's triangle and square waveforms misread negative phases.
+			const phase = ((await this.getInputValue(`${axis}Phase` as const)) % 360 + 360) % 360;
 			// Sequencer takes the phase in radians.
-			const config: Record<string, number> = { phase: (await this.getInputValue(`${axis}Phase` as const)) * Math.PI / 180 };
+			const config: Record<string, number> = { phase: phase * Math.PI / 180 };
 			if ((axis === "x" || axis === "y") && await this.getInputValue(`${axis}Scaled` as const))
 				config.strengthScaledToObject = amplitude;
 			else config.amplitude = amplitude;

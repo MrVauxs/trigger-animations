@@ -6,5 +6,6 @@ export * from "./motion";
 export * from "./position";
 export * from "./scrollingText";
 export * from "./sequence";
+export * from "./shape";
 export * from "./sound";
 export * from "./tokenMagic";

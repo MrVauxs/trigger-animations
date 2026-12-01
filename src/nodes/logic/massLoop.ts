@@ -52,6 +52,13 @@ class MassLoopNode extends TriggerNode<"out" | "outAfter", Inputs, Outputs, "inp
 				state: "callback",
 			},
 			{
+				key: "useSource",
+				type: "boolean",
+				label: this.localize("io.useSource.title"),
+				tooltip: this.localize("io.useSource.tooltip"),
+				state: "callback",
+			},
+			{
 				key: "callback",
 				type: "text",
 				state: "callback",
@@ -134,9 +141,13 @@ class MassLoopNode extends TriggerNode<"out" | "outAfter", Inputs, Outputs, "inp
 		const Fn = function () { }.constructor as SyncFunction;
 		const callback = new Fn("target", "inputs", "index", "isFinal", code);
 
-		for (const [i, target] of targets.entries()) {
-			const isFinal = i === targets.length - 1;
-			for (const source of sources) {
+		const useSource = !targets.length && (await this.getInputValue("useSource"));
+		const loopTargets = useSource ? sources : targets;
+
+		for (const [i, target] of loopTargets.entries()) {
+			const isFinal = i === loopTargets.length - 1;
+			// A source standing in for the missing targets only pairs with itself.
+			for (const source of useSource ? [target] : sources) {
 				const validTarget = callback(target, inputs, i, isFinal);
 				if (!validTarget)
 					continue;
@@ -180,6 +191,7 @@ interface SyncFunction {
 interface Inputs {
 	targets: TargetDocuments[];
 	sources: TargetDocuments[];
+	useSource: boolean;
 	callback: string;
 	count: number;
 }

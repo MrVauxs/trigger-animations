@@ -30,8 +30,8 @@
 				"id": "trigger-engine",
 				"type": "module",
 				"compatibility": {
-					"minimum": "1.36.0",
-					"verified": "1.36.0"
+					"minimum": "1.38.0",
+					"verified": "1.38.0"
 				},
 				"manifest": "https://raw.githubusercontent.com/reonZ/trigger-engine/master/module.json"
 			},
@@ -39,8 +39,8 @@
 				"id": "sequencer",
 				"type": "module",
 				"compatibility": {
-					"minimum": "4.3",
-					"verified": "4.3"
+					"minimum": "4.3.1",
+					"verified": "4.3.1"
 				},
 				"manifest": "https://github.com/FantasyCalendar/FoundryVTT-Sequencer/releases/latest/download/module.json"
 			}
