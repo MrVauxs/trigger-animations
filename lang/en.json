@@ -419,7 +419,15 @@
 							},
 							"name": {
 								"title": "Name",
-								"tooltip": "The name(s) of the animation(s) to run, matched against Start Animation nodes. Comma separated for multiple."
+								"tooltip": "The name(s) of the animation(s) to run, matched against Start Animation nodes. Comma separated for multiple. Leave empty to use the name this animation was started with."
+							},
+							"skipSelf": {
+								"title": "Skip This Trigger",
+								"tooltip": "Don't match this trigger, so the name goes to the next trigger that matches it, such as a second `damage:*` trigger. Animations started from here skip this trigger too."
+							},
+							"ignore": {
+								"title": "Ignore Triggers",
+								"tooltip": "Names of triggers that won't be matched, comma separated. Animations started from here ignore them too."
 							},
 							"actor": {
 								"title": "Actor",

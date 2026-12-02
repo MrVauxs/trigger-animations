@@ -16,7 +16,7 @@ class StartHook extends TriggerHook {
 	}
 
 	async #execute(data: StartNodeOptions, socket = false) {
-		const trigger = globalThis.triggerAnimations.api.matchTrigger(data.name);
+		const trigger = globalThis.triggerAnimations.api.matchTrigger(data.name, { exclude: data.skipTriggers });
 		if (!trigger) {
 			devLog("No animation-event trigger matched", data.name);
 			return;
@@ -93,7 +93,9 @@ class StartHook extends TriggerHook {
 	/** A player's local animation-event, already emitable, for us to send out to everyone. */
 	async #onQuery({ emitable }: { emitable: Record<string, unknown> }) {
 		const trigger = typeof emitable?.name === "string"
-			? globalThis.triggerAnimations.api.matchTrigger(emitable.name)
+			? globalThis.triggerAnimations.api.matchTrigger(emitable.name, {
+					exclude: Array.isArray(emitable.skipTriggers) ? emitable.skipTriggers : [],
+				})
 			: undefined;
 		if (!trigger || !game.user.isActiveGM)
 			return;

@@ -36,6 +36,7 @@ type OwnershipLevel = (typeof CONST.DOCUMENT_OWNERSHIP_LEVELS)[keyof typeof CONS
 
 interface CachedTrigger {
 	id: string;
+	name: string;
 	patterns: string[] | null;
 	priority: number;
 	specificity: number;
@@ -177,7 +178,7 @@ export class API {
 						const specificity = patterns === null
 							? Infinity // dynamic patterns are treated as maximally specific
 							: Math.max(0, ...patterns.map(patternSpecificity));
-						return { id, patterns, priority: trigger.priority ?? 0, specificity, local };
+						return { id, name: trigger.name ?? "", patterns, priority: trigger.priority ?? 0, specificity, local };
 					});
 			})
 			.sort((a, b) => b.priority - a.priority || b.specificity - a.specificity);
@@ -186,12 +187,15 @@ export class API {
 
 	/**
 	 * `literalOnly` counts only triggers that name this event outright and not wildcards. Exists because Trigger Animations Trove has its damn "damage:*" triggers.
+	 * `exclude` lists trigger ids that never match, so the next trigger down the list gets the name instead.
 	 */
-	matchTrigger(name: string, { literalOnly = false }: { literalOnly?: boolean } = {}): CachedTrigger | undefined {
+	matchTrigger(name: string, { literalOnly = false, exclude = [] }: { literalOnly?: boolean; exclude?: readonly string[] } = {}): CachedTrigger | undefined {
 		if (!name)
 			return undefined;
 		const givenNames = name.split(",").map(x => x.trim());
-		return this._triggerCache.find(({ patterns }) => {
+		return this._triggerCache.find(({ id, patterns }) => {
+			if (exclude.includes(id))
+				return false;
 			if (patterns === null)
 				return !literalOnly;
 			return patterns.some(pattern => (!literalOnly || !pattern.includes("*"))

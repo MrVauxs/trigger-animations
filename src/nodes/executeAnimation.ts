@@ -1,12 +1,14 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { nestedCrosshairRun } from "$lib/crosshairRelay";
-import { devGroup } from "$lib/utils";
+import { devGroup, triggerIdOf } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
 interface TInputs {
 	sequence?: Sequence;
 	name: string;
+	skipSelf: boolean;
+	ignore: string;
 	actor?: TargetDocuments;
 	sources: any[];
 	targets: any[];
@@ -55,6 +57,8 @@ class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"
 			// TODO: Make Sequence entry have a BooleanField so it uses this.getContext
 			{ key: "sequence", type: "sequence", ...this.io("sequence") },
 			{ key: "name", type: "text", ...this.io("name") },
+			{ key: "skipSelf", type: "boolean", ...this.io("skipSelf") },
+			{ key: "ignore", type: "text", ...this.io("ignore") },
 			{ key: "actor", type: "target", ...this.io("actor") },
 			{ key: "sources", type: "target", isArray: true, ...this.io("sources") },
 			{ key: "targets", type: "target", isArray: true, ...this.io("targets") },
@@ -82,12 +86,22 @@ class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"
 			this.setOutputValue("sequence", sequence);
 		}
 
-		const stopRecursionFor = this.getContext<string[]>("stopRecursionFor")!;
-		const recursionGuard = this.getContext<string>("recursionGuard")!;
+		const api = globalThis.triggerAnimations.api;
+		const stopRecursionFor = this.getContext<string[]>("stopRecursionFor") ?? [];
 
-		const run = globalThis.triggerAnimations.api.runFromTrigger;
+		// Whatever this animation skipped stays skipped for the animations it starts.
+		const skipTriggers = new Set(this.getContext<string[]>("skipTriggers"));
+		if (await this.getInputValue("skipSelf"))
+			skipTriggers.add(triggerIdOf(this));
+		const ignored = (await this.getInputValue("ignore") ?? "").split(",").map(x => x.trim()).filter(Boolean);
+		for (const trigger of api.triggerCache) {
+			if (ignored.includes(trigger.name))
+				skipTriggers.add(trigger.id);
+		}
+
+		const run = api.runFromTrigger;
 		const payload = {
-			name: await this.getInputValue("name"),
+			name: await this.getInputValue("name") || this.getContext<string>("animationName") || "",
 			actor: await this.getInputValue("actor"),
 			item: await this.getInputValue("item"),
 			options: await this.getInputValue("options"),
@@ -97,7 +111,8 @@ class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"
 			user: await this.getInputValue("user") ?? this.userContext,
 			// addons
 			sequence,
-			stopRecursionFor: [recursionGuard, ...stopRecursionFor],
+			stopRecursionFor,
+			skipTriggers: [...skipTriggers],
 			// Every client gets here during a local run; this keeps the nested animation part of it.
 			crosshairRun: nestedCrosshairRun(this),
 		};

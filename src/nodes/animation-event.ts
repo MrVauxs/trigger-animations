@@ -2,7 +2,7 @@ import type { CrosshairRun } from "$lib/crosshairRelay";
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { setCrosshairRun } from "$lib/crosshairRelay";
 import { resetSequenceQueue } from "$lib/sequenceQueue";
-import { devLog } from "$lib/utils";
+import { devLog, triggerIdOf } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
@@ -31,6 +31,8 @@ interface StartNodeOptions {
 	// addons
 	sequence?: Sequence;
 	stopRecursionFor?: string[];
+	/** Ids of triggers that won't be matched, from Execute Animation's Skip This Trigger and Ignore Triggers. */
+	skipTriggers?: string[];
 	/** Set when every client runs this trigger, see {@link CrosshairRun}. */
 	crosshairRun?: CrosshairRun;
 }
@@ -144,16 +146,19 @@ class StartNode extends TriggerNode<
 	override async _execute(emitable: any): Promise<boolean> {
 		const convertedData = await this.convertStartObjectFromEmitable(emitable);
 		devLog("Running animation-event", convertedData);
-		const { name, item, targets, sources, actor, options, userInputs, user, sequence: passedSequence, stopRecursionFor, crosshairRun } = convertedData;
+		const { name, item, targets, sources, actor, options, userInputs, user, sequence: passedSequence, stopRecursionFor = [], skipTriggers = [], crosshairRun } = convertedData;
 		if (!name)
 			return true;
 
-		if (stopRecursionFor?.includes(name)) {
+		// Keyed by trigger as well, so another trigger can still play a name that was skipped on to it.
+		const recursionGuard = `${triggerIdOf(this)}:${name}`;
+		if (stopRecursionFor.includes(recursionGuard)) {
 			ui.notifications.warn(`Trigger Animations | Loop detected in ${this.triggerName}, aborting early.`);
 			return true;
 		} else {
-			this.setContext("recursionGuard", name);
-			this.setContext("stopRecursionFor", stopRecursionFor || []);
+			this.setContext("animationName", name);
+			this.setContext("stopRecursionFor", [...stopRecursionFor, recursionGuard]);
+			this.setContext("skipTriggers", skipTriggers);
 		}
 
 		if (user && user instanceof User)

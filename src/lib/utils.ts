@@ -52,6 +52,10 @@ export function devGroup(s: string) {
 	};
 }
 
+export function triggerIdOf(node: { triggerPath: string }): string {
+	return node.triggerPath.slice(node.triggerPath.lastIndexOf(":") + 1);
+}
+
 export function toggleHook(type: "on" | "once", str: string, fn: (...args: any[]) => void) {
 	let hook: number;
 	return {

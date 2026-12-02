@@ -1,3 +1,7 @@
+# 1.1.0
+- (Nodes) Added Skip This Trigger and Ignore Triggers inputs to Execute Animation. A trigger can now continue calling further triggers with the same name (e.g. two `damage:*` triggers). Skipped and ignored triggers stay skipped for the entire chain to prevent loops.
+- (Nodes) Execute Animation with an empty Name input now defaults to its own trigger name.
+
 # 1.0.0 - "Christmas, just a month away!"
 - Bumped minimum Sequencer version to 4.3.1.
 - Bumped minimum Trigger Engine version to 1.8.0.
