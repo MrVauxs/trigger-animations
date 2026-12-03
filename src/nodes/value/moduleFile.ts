@@ -52,7 +52,7 @@ class ModuleFileNode extends TriggerNode<never, TInputs, TOutputs, never, never,
 		return "#6b5646";
 	}
 
-	override get subtitle(): string | null {
+	override get subtitle(): Maybe<string> {
 		return this.localize(`subtitle.${this.state}`) ?? super.subtitle;
 	}
 

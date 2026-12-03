@@ -11,9 +11,9 @@ interface TInputs {
 	softFail: boolean;
 }
 type TOutputs = {
-	actor?: TargetDocuments;
-	targets?: TargetDocuments[];
-	sources?: TargetDocuments[];
+	actor?: BaseTargetDocuments;
+	targets?: BaseTargetDocuments[];
+	sources?: BaseTargetDocuments[];
 	item?: Item;
 	options?: string[];
 	matchedName?: string;
@@ -21,10 +21,10 @@ type TOutputs = {
 
 interface StartNodeOptions {
 	name: string;
-	actor?: TargetDocuments;
+	actor?: BaseTargetDocuments;
 	item?: Item;
-	targets?: TargetDocuments[];
-	sources?: TargetDocuments[];
+	targets?: BaseTargetDocuments[];
+	sources?: BaseTargetDocuments[];
 	options?: string[];
 	userInputs: { type: string; value: any }[];
 	user?: User;

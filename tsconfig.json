@@ -10,7 +10,10 @@
 			"$lib/*": ["./src/lib/*"],
 			"moduleJSON": ["./module.json"],
 			"engine": ["./node_modules/trigger-engine/src/engine/index.ts"],
+			"engine/*": ["./node_modules/trigger-engine/src/engine/*"],
+			"_zod": ["./node_modules/trigger-engine/src/_zod/index.ts"],
 			"queries": ["./node_modules/trigger-engine/src/queries.ts"],
+			"queries-pf2e": ["./node_modules/trigger-engine/src/queries-pf2e.ts"],
 			"triggers-menu": ["./node_modules/trigger-engine/src/triggers-menu/index.ts"]
 		},
 		"resolveJsonModule": true,
