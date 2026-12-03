@@ -43,6 +43,11 @@ Hooks.on(
 			const { prepareTriggers } = r(id, "anim-trigger", {
 				mode: "setting",
 				setting: API.setting,
+				background: {
+					alpha: 0.04,
+					heightRatio: 0.25,
+					src: "modules/trigger-animations/assets/TA.webp",
+				},
 				entries: Object.values(tEntries) as (typeof T.NodeEntry)[],
 				nodes: Object.values(tNodes) as (typeof T.TriggerNode)[],
 				hooks: Object.values(tHooks),
