@@ -176,7 +176,7 @@ abstract class MotionTrackNode<
 	/** Timing and return inputs, listed after the node's own value inputs. */
 	static trackInputs(): T.InputEntrySchemaSource[] {
 		return [
-			{ key: "waypoints", type: "text", ...this.io("waypoints"), field: { type: "json", default: "" } },
+			{ key: "waypoints", type: "text", ...this.io("waypoints"), field: { type: "json", default: "[]" } },
 			{
 				key: "duration",
 				type: "number",
@@ -284,6 +284,8 @@ function parseWaypoints(json: string | undefined, input: string): unknown[] | un
 	} catch {
 		throw new MotionInputError(`${input} is not valid JSON.`);
 	}
+	if (foundry.utils.isEmpty(parsed))
+		return undefined;
 	if (!Array.isArray(parsed))
 		throw new MotionInputError(`${input} must be a JSON array.`);
 	return parsed;
