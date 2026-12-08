@@ -2,6 +2,7 @@
 - (Nodes) Added Skip This Trigger and Ignore Triggers inputs to Execute Animation. A trigger can now continue calling further triggers with the same name (e.g. two `damage:*` triggers). Skipped and ignored triggers stay skipped for the entire chain to prevent loops.
 - (Nodes) Execute Animation with an empty Name input now defaults to its own trigger name.
 - Added the Trigger Animations logo to the background of the blueprint application.
+- (Nodes) Added "From Token" crosshair node.
 - (Nodes) Fixed waypoints in Motion nodes breaking on default*-ish* values. ([#20](https://github.com/MrVauxs/trigger-animations/issues/20))
 
 # 1.0.0 - "Christmas, just a month away!"

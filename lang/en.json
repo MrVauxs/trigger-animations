@@ -1976,6 +1976,16 @@
 								"tooltip": "Spawns a measured template matching the crosshair after placement."
 							}
 						}
+					},
+					"cross-from-token": {
+						"title": "From Token",
+						"subtitle": "Shaped and snapped like a token",
+						"io": {
+							"token": {
+								"title": "Token",
+								"tooltip": "Makes the crosshair resemble the token. Note that the placed Location is where the token's center would be; to move the token there, teleport it with Relative To Center."
+							}
+						}
 					}
 				},
 				"sound": {

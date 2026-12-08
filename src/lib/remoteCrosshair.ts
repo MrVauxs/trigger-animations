@@ -1,4 +1,4 @@
-import type { CrosshairLocationRef, CrosshairRequest } from "$lib/crosshairBuilder";
+import type { CrosshairLocationRef, CrosshairRequest, TextureMirror } from "$lib/crosshairBuilder";
 import {
 	CROSSHAIR_SLACK,
 	crosshairRelayKey,
@@ -38,6 +38,9 @@ interface CrosshairNode {
 interface ShownCrosshair {
 	destroyed: boolean;
 	destroy: () => void;
+	/** Redrawn by Sequencer's `_refreshTemplate`. */
+	template: PIXI.Graphics;
+	renderFlags: { set: (flags: Record<string, boolean>) => void };
 }
 
 interface PlacedCrosshair {
@@ -183,7 +186,7 @@ export function showCrosshairLocally(request: CrosshairRequest): Promise<Crossha
 	return shown;
 }
 
-async function showCrosshair({ config: source, timeout, persist }: CrosshairRequest): Promise<CrosshairResult | null> {
+async function showCrosshair({ config: source, timeout, persist, mirror }: CrosshairRequest): Promise<CrosshairResult | null> {
 	await pointerSettled();
 	const scene = canvas?.ready ? canvas.scene : null;
 	if (!scene) {
@@ -199,6 +202,8 @@ async function showCrosshair({ config: source, timeout, persist }: CrosshairRequ
 	const callbacks = {
 		[Sequencer.Crosshair.CALLBACKS.SHOW]: (placeable: ShownCrosshair) => {
 			shown = placeable;
+			if (mirror)
+				mirrorTexture(placeable, mirror);
 		},
 	};
 	const dismiss = () => {
@@ -252,6 +257,24 @@ function resolveAnchor(location: Record<string, any>): void {
 	}
 
 	location.obj = null;
+}
+
+/**
+ * Flips the crosshair's texture. Sequencer builds the texture fill's matrix inside its
+ * `_refreshTemplate`, so this puts the flip in front of every matrix the template is filled with.
+ */
+function mirrorTexture(placeable: ShownCrosshair, { x, y }: TextureMirror): void {
+	const graphics = placeable.template;
+	const beginTextureFill = graphics.beginTextureFill;
+	graphics.beginTextureFill = function (options) {
+		const { texture, matrix } = options ?? {};
+		if (texture && matrix) {
+			const flip = new PIXI.Matrix(x ? -1 : 1, 0, 0, y ? -1 : 1, x ? texture.width : 0, y ? texture.height : 0);
+			options = { ...options, matrix: matrix.clone().append(flip) };
+		}
+		return beginTextureFill.call(this, options);
+	};
+	placeable.renderFlags.set({ refreshTemplate: true });
 }
 
 function templateData(placed: PlacedCrosshair): Record<string, unknown> {

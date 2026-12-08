@@ -26,6 +26,12 @@ export interface CrosshairRequest {
 	timeout: number;
 	/** Whether to create a measured template matching the placed crosshair. */
 	persist?: boolean;
+	mirror?: TextureMirror;
+}
+
+export interface TextureMirror {
+	x: boolean;
+	y: boolean;
 }
 
 /**
@@ -37,6 +43,7 @@ export interface CrosshairRequest {
 export class CrosshairBuilder {
 	config: Record<string, any> = {};
 	persistTemplate = false;
+	textureMirror?: TextureMirror;
 	/** Set once the crosshair is shown. Anything changed afterwards would be lost. */
 	sealed = false;
 
@@ -107,12 +114,16 @@ export class CrosshairBuilder {
 		return this;
 	}
 
-	texture(texture: string, { alpha, scale }: { alpha?: number; scale?: number } = {}): this {
+	texture(
+		texture: string,
+		{ alpha, scale, mirror }: { alpha?: number; scale?: number; mirror?: TextureMirror } = {},
+	): this {
 		this.config.texture = texture;
 		if (alpha !== undefined)
 			this.config.textureAlpha = alpha;
 		if (scale !== undefined)
 			this.config.textureScale = scale;
+		this.textureMirror = mirror?.x || mirror?.y ? { x: mirror.x, y: mirror.y } : undefined;
 		return this;
 	}
 
@@ -154,7 +165,7 @@ export class CrosshairBuilder {
 				delete config.location;
 			}
 		}
-		return { config, timeout, persist: this.persistTemplate };
+		return { config, timeout, persist: this.persistTemplate, mirror: this.textureMirror };
 	}
 }
 
