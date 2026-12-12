@@ -409,7 +409,7 @@
 					}
 				},
 				"action": {
-					"execute-animation": {
+					"execute-animation-ta": {
 						"title": "Execute Animation",
 						"subtitle": "Runs a named animation, passing a Sequence",
 						"io": {

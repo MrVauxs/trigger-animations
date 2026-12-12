@@ -1,6 +1,7 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
+import { migrateTriggers } from "$lib/migrations";
 import { registerTokenMagicSection } from "$lib/tmfxSection";
-import { devLog, log } from "$lib/utils";
+import { devLog, log, moduleError } from "$lib/utils";
 import { id, title } from "moduleJSON";
 import { API } from "./api";
 import { positionConvertors, sequenceConvertors } from "./entries/convertors";
@@ -66,6 +67,7 @@ Hooks.once("triggerEngine.registerTriggers", (registerTriggers) => {
 	log(`Registering triggers for trigger-engine`);
 	registerTriggers("trigger-engine", "pf2e-trigger", "modules/trigger-animations/dist/pf2e-trigger.json");
 
+	const files: string[] = [];
 	for (const mod of game.modules) {
 		if (!mod.active)
 			continue;
@@ -73,6 +75,22 @@ Hooks.once("triggerEngine.registerTriggers", (registerTriggers) => {
 		if (!flag)
 			continue;
 		log(`Registering triggers for ${mod.id}`, flag);
-		registerTriggers(id, "anim-trigger", flag);
+		files.push(flag);
 	}
+
+	Promise.all(files.map(loadTriggersFile)).then((triggers) => {
+		registerTriggers(id, "anim-trigger", triggers.flat());
+		if (game.ready)
+			API.prepareTriggers();
+	});
 });
+
+async function loadTriggersFile(path: string): Promise<T.TriggerDataInput[]> {
+	try {
+		const json = await (await fetch(path)).json();
+		return Array.isArray(json) ? migrateTriggers(json) : [];
+	} catch (error) {
+		moduleError(`Failed to load the triggers file ${path}`, error);
+		return [];
+	}
+}

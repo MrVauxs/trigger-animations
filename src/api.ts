@@ -5,6 +5,7 @@ import type { BlueprintApplication } from "triggers-menu";
 import type { StartNodeOptions } from "./nodes";
 import type { TriggerTemplate } from "./templateButton/templates";
 import { competes, handleItem, overrideEnabled } from "$lib/autoAnimations";
+import { migrateTrigger, migrateTriggers } from "$lib/migrations";
 import { showCrosshairLocally } from "$lib/remoteCrosshair";
 import * as s from "$lib/serialize";
 import { dev, devLog, log } from "$lib/utils";
@@ -110,7 +111,7 @@ export class API {
 	}
 
 	async openBlueprint(data?: T.TriggerDataInput, ...args: any[]) {
-		return game.triggerEngine?.api.openBlueprintMenu(id, "anim-trigger", data, ...args) as Promise<BlueprintApplication>;
+		return game.triggerEngine?.api.openBlueprintMenu(id, "anim-trigger", data && migrateTrigger(data), ...args) as Promise<BlueprintApplication>;
 	}
 
 	async endAnimation(opts: Parameters<typeof Sequencer.EffectManager.endEffects>[0]) {
@@ -215,7 +216,11 @@ export class API {
 				icon: "fas fa-video",
 				restricted: false,
 			},
-			get: () => (globalThis.triggerAnimations.api.db?.getFlag(id, "data") as TriggersSetting || {}),
+			get: () => {
+				const setting = (globalThis.triggerAnimations.api.db?.getFlag(id, "data") as TriggersSetting || {});
+				// Migrated
+				return setting.sources ? { ...setting, sources: migrateTriggers(setting.sources) } : setting;
+			},
 			set: async (data, prepare) => {
 				await globalThis.triggerAnimations.api.db?.setFlag(id, "data", _replace(data));
 				// prepare(); // Do not prepare, the updateJournalEntry hook takes care of it

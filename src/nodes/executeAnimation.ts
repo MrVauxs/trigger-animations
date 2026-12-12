@@ -24,7 +24,8 @@ interface TOutputs {
 
 class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"> {
 	static override get type() {
-		return "execute-animation" as const;
+		// Not "execute-animation" because of Trigger Engine cache
+		return "execute-animation-ta" as const;
 	}
 
 	static override get category() {

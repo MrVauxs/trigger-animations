@@ -1,5 +1,6 @@
 import type { ApplicationV1HeaderButton } from "@7h3laughingman/foundry-types/client/appv1/api/_module.mjs";
 import type ItemSheet from "@7h3laughingman/foundry-types/client/appv1/sheets/item-sheet.mjs";
+import { migrateTrigger } from "$lib/migrations";
 import { devLog } from "$lib/utils";
 import { id as moduleId } from "moduleJSON";
 import { isRecommended } from "./templates";
@@ -189,7 +190,7 @@ async function openTemplateDialog(item: Item) {
 	if (!app)
 		return ui.notifications.error("Trigger Animations | Could not open blueprint menu.");
 
-	app.blueprint.addTrigger(trigger, true, true);
+	app.blueprint.addTrigger(migrateTrigger(trigger), true, true);
 
 	devLog("Created blueprint", trigger);
 }

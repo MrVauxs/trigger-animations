@@ -1,4 +1,5 @@
 # 1.1.0
+- (Nodes, BREAKING) Fixed Execute Animation showing Trigger Engine's Execute Animation inputs instead of its own. Triggers made with the old one are migrated when loaded, but not when imported by file.
 - (Nodes) Added Skip This Trigger and Ignore Triggers inputs to Execute Animation. A trigger can now continue calling further triggers with the same name (e.g. two `damage:*` triggers). Skipped and ignored triggers stay skipped for the entire chain to prevent loops.
 - (Nodes) Execute Animation with an empty Name input now defaults to its own trigger name.
 - Added the Trigger Animations logo to the background of the blueprint application.
