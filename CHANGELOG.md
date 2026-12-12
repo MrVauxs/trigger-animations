@@ -1,3 +1,6 @@
+# 1.1.1
+- (Templates) Added a `registerTriggerNames` function to the API, letting modules add their own trigger name suggestions to the template dialog. ([#18](https://github.com/MrVauxs/trigger-animations/issues/18))
+
 # 1.1.0
 - (Nodes, *potentially breaking*) Fixed Execute Animation showing Trigger Engine's Execute Animation inputs instead of its own. Triggers made with the old one are migrated when loaded, but not when imported by file.
 - (Nodes) Fixed Execute Animation's Sequence input never sharing the Sequence. With a section connected (and only then), the nested animation's sections are now added to the parent's Sequence and its Play node leaves playing it to the parent.

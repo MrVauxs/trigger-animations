@@ -17,6 +17,20 @@ export interface TriggerTemplate {
 	build: (ctx: TemplateContext) => T.TriggerDataInput;
 }
 
+/** A trigger name offered in the template dialog. */
+export interface TriggerNameSuggestion {
+	/** The trigger name, e.g. `spell:fireball`. */
+	name: string;
+	/** Text on the chip. Defaults to the name, with the item's UUID shortened to `UUID`. */
+	label?: string;
+	/** Plain text added to the chip's tooltip, e.g. when the name is fired. */
+	hint?: string;
+	/** The source it was registered under (usually a module id). Filled in by Trigger Animations. */
+	source?: string;
+}
+
+export type TriggerNameSuggester = (item: Item) => ReadonlyArray<string | Omit<TriggerNameSuggestion, "source">> | null | undefined | void;
+
 const rid = () => foundry.utils.randomID();
 const at = (col: number, row = 0) => ({ x: col * 280, y: row * 160 });
 function pathOut(id: string, input: string, label: string, type = "text") {

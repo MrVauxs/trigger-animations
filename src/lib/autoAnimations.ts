@@ -1,5 +1,5 @@
 import { id as moduleId } from "moduleJSON";
-import { suggestTriggerName } from "../templateButton";
+import { suggestTriggerNames } from "../templateButton";
 import { devLog } from "./utils";
 
 /**
@@ -121,11 +121,7 @@ export function competes(item: any, options: CompetesOptions = {}): boolean {
 
 // #region Claims
 
-/**
- * A claim says "one of our triggers took this item, A-A can stand down".
- *
- * It has to be broadcast: A-A only runs its workflow on the acting user's client, while our triggers run wherever the trigger-engine hook fired.
- */
+/** Tells A-A one of our triggers took the item. Broadcast, since A-A only runs on the acting user's client. */
 interface Claim {
 	uuid: string;
 	at: number;
@@ -172,9 +168,7 @@ function recordClaim(uuid: string): void {
 	}
 }
 
-/**
- * Announce that one of our triggers matched this item, so A-A workflows waiting on it stand down.
- */
+/** Tells waiting A-A workflows to stand down. */
 export function announceTriggerClaim(item: any, broadcast = true): void {
 	const uuid = claimUuid(item);
 	if (!uuid)
@@ -231,7 +225,7 @@ function hasCompetingTrigger(item: any): boolean {
 	if (!item)
 		return false;
 	try {
-		return suggestTriggerName(item).some(name => !!triggerAnimations.api.matchTrigger(name, { literalOnly: true }));
+		return suggestTriggerNames(item).some(({ name }) => !!triggerAnimations.api.matchTrigger(name, { literalOnly: true }));
 	} catch (error) {
 		devLog("Failed to guess trigger names for", item, error);
 		return false;

@@ -1,7 +1,8 @@
 import type { ApplicationV1HeaderButton } from "@7h3laughingman/foundry-types/client/appv1/api/_module.mjs";
 import type ItemSheet from "@7h3laughingman/foundry-types/client/appv1/sheets/item-sheet.mjs";
+import type { TriggerNameSuggestion } from "./templates";
 import { migrateTrigger } from "$lib/migrations";
-import { devLog } from "$lib/utils";
+import { devLog, log } from "$lib/utils";
 import { id as moduleId } from "moduleJSON";
 import { isRecommended } from "./templates";
 
@@ -17,10 +18,7 @@ const getItemSheetHeaderButtonsId = Hooks.on("getItemSheetHeaderButtons", (
 	buttons.unshift({ label: "TA", class: "trigger-anims", icon: "fas fa-film", onclick: async () => openTemplateDialog(sheet.item) });
 });
 
-/** Turn an item into its suggested trigger name. */
-export function suggestTriggerName(item: Item): string[] {
-	const slug = (item as any).slug ?? (item as any).system?.slug ?? item.name?.slugify?.() ?? "item-slug";
-
+function systemTriggerNames(item: Item, slug: string): string[] {
 	switch (game.system.id) {
 		case "sf2e":
 		case "pf2e": {
@@ -57,7 +55,7 @@ export function suggestTriggerName(item: Item): string[] {
 						strings.push(`attack:${i.baseItem}`);
 					if (i?.group)
 						strings.push(`attack:${i.group}`);
-					return [...new Set(strings)];
+					return strings;
 				};
 				case "effect": return [`effect:${slug}`, `effect:${item.uuid}`];
 				case "condition": return [`condition:${slug}`, `condition:${item.uuid}`];
@@ -65,7 +63,34 @@ export function suggestTriggerName(item: Item): string[] {
 		}
 	}
 
-	return [`unknown-trigger:${slug}`];
+	return [];
+}
+
+/** System names first, then each registered suggester's. */
+export function suggestTriggerNames(item: Item): TriggerNameSuggestion[] {
+	const slug = (item as any).slug ?? (item as any).system?.slug ?? item.name?.slugify?.() ?? "item-slug";
+	const suggestions = new Map<string, TriggerNameSuggestion>();
+	const add = (suggestion: TriggerNameSuggestion) => {
+		const name = typeof suggestion.name === "string" ? suggestion.name.trim() : "";
+		if (name && !suggestions.has(name))
+			suggestions.set(name, { ...suggestion, name });
+	};
+
+	for (const name of systemTriggerNames(item, slug))
+		add({ name });
+
+	for (const [source, suggester] of Object.entries(triggerAnimations.api.triggerNameSuggesters)) {
+		try {
+			for (const entry of suggester(item) ?? [])
+				add(typeof entry === "string" ? { name: entry, source } : { ...entry, source });
+		} catch (error) {
+			log(`Trigger name suggester "${source}" failed for`, item, error);
+		}
+	}
+
+	if (!suggestions.size)
+		add({ name: `unknown-trigger:${slug}` });
+	return [...suggestions.values()];
 }
 
 function wireTriggerNameChips(root: HTMLElement) {
@@ -83,9 +108,9 @@ function wireTriggerNameChips(root: HTMLElement) {
 		for (const chip of chips) {
 			const on = active.has(chip.dataset.name ?? "");
 			chip.classList.toggle("active", on);
-			const icon = chip.querySelector("i");
-			if (icon)
-				icon.className = on ? "fas fa-check" : "fas fa-plus";
+			const icon = chip.querySelector("i.ta-chip-toggle");
+			icon?.classList.toggle("fa-check", on);
+			icon?.classList.toggle("fa-plus", !on);
 		}
 	}
 
@@ -105,18 +130,19 @@ function wireTriggerNameChips(root: HTMLElement) {
 
 async function openTemplateDialog(item: Item) {
 	const DialogV2 = foundry.applications.api.DialogV2;
-	const suggested = suggestTriggerName(item);
+	const suggested = suggestTriggerNames(item);
+	const suggestedNames = suggested.map(s => s.name);
 
 	const registered = triggerAnimations.api.templates;
 	const templates = Object.values(registered);
 	const fallback = templates.at(-1);
 	if (!fallback)
 		return devLog("No templates registered.");
-	const recommended = templates.filter(t => isRecommended(t, suggested));
+	const recommended = templates.filter(t => isRecommended(t, suggestedNames));
 	const preselected = (recommended.at(-1) ?? fallback).id;
 
 	const options = templates.map((t) => {
-		const fits = isRecommended(t, suggested);
+		const fits = isRecommended(t, suggestedNames);
 		const selected = t.id === preselected ? " selected" : "";
 		const badge = fits ? `<span class="ta-badge">Recommended</span>` : "";
 		return `<option value="${t.id}"${selected}>
@@ -129,9 +155,22 @@ async function openTemplateDialog(item: Item) {
 	// UUIDs are too long so we cut 'em
 	const chipLabel = (name: string) => name.endsWith(item.uuid) ? `${name.slice(0, -item.uuid.length)}UUID` : name;
 
-	const chips = suggested.map(name => `<button type="button" class="ta-chip" data-name="${escape(name)}" title="${escape(name)}">
-		<i class="fas fa-plus"></i><span>${escape(chipLabel(name))}</span>
-	</button>`).join("");
+	const sourceTitle = (source: string) => game.modules.get(source)?.title ?? source;
+
+	const chips = suggested.map(({ name, label, hint, source }) => {
+		const tooltip = [
+			`<code>${escape(name)}</code>`,
+			hint && escape(hint),
+			source && `<em>Suggested by ${escape(sourceTitle(source))}</em>`,
+		].filter(Boolean).join("<br>");
+		const marker = source ? `<i class="fas fa-puzzle-piece ta-chip-source"></i>` : "";
+		return `<button type="button" class="ta-chip" data-name="${escape(name)}" data-tooltip-html="${escape(tooltip)}">
+			<i class="fas fa-plus ta-chip-toggle"></i><span>${escape(label || chipLabel(name))}</span>${marker}
+		</button>`;
+	}).join("");
+	const sourceLegend = suggested.some(s => s.source)
+		? ` <i class="fas fa-puzzle-piece"></i> marks names from other modules.`
+		: "";
 
 	const content = document.createElement("div");
 	content.innerHTML = `
@@ -146,9 +185,9 @@ async function openTemplateDialog(item: Item) {
 	</div>
 	<div class="ta-field">
 		<label>Trigger names</label>
-		<div class="ta-chips">${chips}</div>
-		<input type="text" name="triggerName" value="${escape(suggested[0])}" spellcheck="false" autocomplete="off" autofocus>
-		<small class="ta-help">Click a suggestion to add or remove it. Comma-separated.</small>
+		<div class="ta-chips" data-tooltip-class="ta-chip-tooltip">${chips}</div>
+		<input type="text" name="triggerName" value="${escape(suggestedNames[0] ?? "")}" spellcheck="false" autocomplete="off" autofocus>
+		<small class="ta-help">Click a suggestion to add or remove it. Comma-separated.${sourceLegend}</small>
 	</div>
 </section>`;
 

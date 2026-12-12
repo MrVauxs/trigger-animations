@@ -3,7 +3,7 @@ import type { TriggersSetting } from "engine";
 import type { TriggerEngine as T } from "trigger-engine/types";
 import type { BlueprintApplication } from "triggers-menu";
 import type { StartNodeOptions } from "./nodes";
-import type { TriggerTemplate } from "./templateButton/templates";
+import type { TriggerNameSuggester, TriggerTemplate } from "./templateButton/templates";
 import { competes, handleItem, overrideEnabled } from "$lib/autoAnimations";
 import { migrateTrigger, migrateTriggers } from "$lib/migrations";
 import { showCrosshairLocally } from "$lib/remoteCrosshair";
@@ -148,6 +148,14 @@ export class API {
 	registerTemplate(template: TriggerTemplate) {
 		this._templates[template.id] = template;
 		return template;
+	}
+
+	_triggerNameSuggesters: Record<string, TriggerNameSuggester> = {};
+	get triggerNameSuggesters() { return this._triggerNameSuggesters; }
+
+	registerTriggerNames(source: string, suggester: TriggerNameSuggester) {
+		this._triggerNameSuggesters[source] = suggester;
+		return suggester;
 	}
 
 	_triggerCache: CachedTrigger[] = [];

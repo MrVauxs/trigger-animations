@@ -26,6 +26,11 @@
 	pointer-events: none;
 }
 
+#tooltip.ta-chip-tooltip code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 .trigger-anims-template {
 	--ta-accent: rgb(46, 204, 160);
 	display: flex;
@@ -111,6 +116,10 @@
 		background: var(--ta-accent);
 		border-color: var(--ta-accent);
 		color: #06281c;
+	}
+
+	& .ta-chip > .ta-chip-source {
+		opacity: 0.6;
 	}
 
 	& .ta-chip.active > i {
