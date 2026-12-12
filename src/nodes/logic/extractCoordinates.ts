@@ -11,11 +11,7 @@ interface TOutputs {
 	coordinates?: Point;
 }
 
-/**
- * Captures a target's current canvas coordinates as a point.
- *
- * Resolving the token while this node executes is intentional. The resulting point is detached from the target so it gets effectively cached.
- */
+/** Resolves the token when this runs, so the point stays where the target was. */
 class ExtractCoordinatesNode extends TriggerNode<"out", TInputs, TOutputs> {
 	static override get type() {
 		return "extract-coordinates";

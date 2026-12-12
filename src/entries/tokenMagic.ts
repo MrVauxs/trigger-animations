@@ -1,17 +1,11 @@
 const { NodeEntry } = globalThis.triggerEngine;
 
 declare global {
-	/**
-	 * A live handle to TMFX shader, produced by the Add state of the Token Magic node and consumed by its Remove state.
-	 */
+	/** Made by the Token Magic node's Add state, used by its Remove state. */
 	interface TMFXFilterHandle {
 		/** The id the filter was registered under. */
 		filterId: string;
-		/**
-		 * The filter's key in the module's registry (`$lib/tmfxRegistry`). Carrying
-		 * the key rather than a closure lets any later section release the filter,
-		 * even one built after the Add node's own section is gone.
-		 */
+		/** Key in `$lib/tmfxRegistry`. A key, not a closure, so any later section can release the filter. */
 		key: string;
 		/** UUID of the document the filter sits on, the other half of {@link key}. */
 		uuid: string;

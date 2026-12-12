@@ -28,10 +28,7 @@ export function getVolume(): number {
 	return currentVolume;
 }
 
-/**
- * Scale a freshly-created sound/effect data object by the client volume,
- * remembering the authored value the first time so re-application stays exact.
- */
+/** Remembers the authored volume the first time, so re-scaling stays exact. */
 function scaleData(data: ScalableData | undefined): void {
 	if (!data || typeof data.volume !== "number")
 		return;
@@ -72,21 +69,13 @@ function syncSlider(): void {
 		input.value = String(currentVolume);
 }
 
-/**
- * Called whenever the volume changes (from the setting's `onChange`, the module
- * settings menu, or the playlist slider). Updates the cached value and live audio.
- */
 export function onVolumeChanged(value: number): void {
 	currentVolume = sanitize(value);
 	devLog("Volume changed", currentVolume);
 	reapplyToRunning();
 }
 
-/**
- * Persist the volume to the setting, debounced so dragging the slider doesn't
- * spam writes. Assigned in `setup` to avoid touching `foundry.utils` at module
- * load (before the global is guaranteed to exist).
- */
+/** Debounced. Assigned in `setup` because `foundry.utils` may not exist at module load. */
 let persist: (value: number) => void = () => { };
 
 /** Inject the "Animation Volume" slider into Foundry's User Volume Controls. */

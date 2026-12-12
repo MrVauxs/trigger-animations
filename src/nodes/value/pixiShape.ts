@@ -31,10 +31,7 @@ interface Origin {
 
 const STATES = ["circle", "rectangle", "polygon", "walls"] as const satisfies TState[];
 
-/**
- * Reads "x,y x,y ..." pairs. Commas, semicolons, whitespace and brackets all separate numbers,
- * so a JSON array of pairs works too.
- */
+/** Commas, semicolons, whitespace and brackets all separate numbers, so JSON pairs work too. */
 function parsePoints(raw: string | undefined): number[] | undefined {
 	const numbers = (raw ?? "").split(/[\s,;[\]()]+/).filter(Boolean).map(Number);
 	if (numbers.length < 6 || numbers.length % 2 || numbers.some(n => !Number.isFinite(n)))
@@ -42,12 +39,7 @@ function parsePoints(raw: string | undefined): number[] | undefined {
 	return numbers;
 }
 
-/**
- * Builds a raw PIXI shape in scene coordinates for the Visibility node's Masks.
- *
- * The shape is made when the node is queried, which for the Visibility node is while the trigger runs,
- * so it stays where its Location was at that moment.
- */
+/** Built when queried (while the trigger runs), so it stays where its Location was then. */
 class PixiShapeNode extends TriggerNode<never, TInputs, TOutputs, never, never, TState> {
 	static override get type() {
 		return "pixi-shape" as const;

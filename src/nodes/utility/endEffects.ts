@@ -18,10 +18,7 @@ interface EndEffectsFilter {
 	name?: string;
 }
 
-/**
- * Ends playing Sequencer effects when the Sequence reaches this point, so an effect placed after it
- * can replace the old one.
- */
+/** Ends effects when the Sequence reaches this point, so a later effect can replace them. */
 class EndEffectsNode extends TriggerNode<
 	"out",
 	TInputs,

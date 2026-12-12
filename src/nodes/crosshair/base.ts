@@ -8,9 +8,6 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 const ROOT = "trigger-animations.anim-trigger";
 
-/**
- * Base class for nodes that configure a Crosshair node's crosshair.
- */
 abstract class CrosshairModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,

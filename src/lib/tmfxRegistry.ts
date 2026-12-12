@@ -30,10 +30,7 @@ export interface TokenMagicAPI {
 	) => Promise<void>;
 }
 
-/**
- * The API is only on `globalThis` once Token Magic FX has booted, and
- * `togglePreset` only exists on recent versions.
- */
+/** Only on `globalThis` once TMFX has booted, and `togglePreset` needs a recent version. */
 export function getTokenMagic(): TokenMagicAPI | undefined {
 	if (!game.modules.get("tokenmagic")?.active)
 		return undefined;
@@ -41,10 +38,7 @@ export function getTokenMagic(): TokenMagicAPI | undefined {
 	return typeof api?.togglePreset === "function" ? api : undefined;
 }
 
-/**
- * Transient filters live on the sprite only, so `hasFilterId` (which reads the
- * document flags) cannot see them.
- */
+/** Transient filters live on the sprite only, so `hasFilterId` (document flags) can't see them. */
 export function hasFilter(placeable: object, filterId: string, transient: boolean): boolean {
 	if (!transient)
 		return !!getTokenMagic()?.hasFilterId(placeable, filterId);
@@ -85,9 +79,7 @@ export interface AcquireOptions {
 	tieTo?: string[];
 }
 
-/**
- * Every filter this module has applied is in memory only.
- */
+/** Every filter this module applied, in memory only. */
 const records = new Map<string, FilterRecord>();
 const operations = new Map<string, Promise<void>>();
 
@@ -112,11 +104,7 @@ export function whenReleased(key: string, leaseId: string): Promise<void> {
 	return records.get(key)?.leases.get(leaseId)?.completion ?? Promise.resolve();
 }
 
-/**
- * Take `leaseId`'s claim on a filter, applying it if nobody else holds it yet.
- *
- * Leases rather than a plain count, so two nodes sharing a `filterId` cannot release each other's claim.
- */
+/** Leases, not a count, so two nodes sharing a `filterId` can't release each other's claim. */
 export async function acquire(leaseId: string, options: AcquireOptions): Promise<boolean> {
 	const { placeable, preset, filterId, transient } = options;
 	const key = filterKey(placeable.uuid, filterId);
@@ -148,9 +136,7 @@ export async function acquire(leaseId: string, options: AcquireOptions): Promise
 			if (abandoned.has(record) || records.get(key) !== record)
 				return;
 
-			// Checked inside the queue rather than before it: a removal of the same
-			// filter may still be in flight, and until it runs the filter is on the
-			// placeable but owned by nobody.
+			// Checked inside the queue, since a removal of the same filter may still be in flight.
 			if (hasFilter(placeable, filterId, transient)) {
 				moduleWarn(`[tmfx] "${filterId}" is already on ${placeable.uuid}; leaving it alone`);
 				return;
@@ -165,9 +151,7 @@ export async function acquire(leaseId: string, options: AcquireOptions): Promise
 		return false;
 	}
 
-	// Either the filter was not ours to take, or the lease was released while the
-	// add was still in flight; the removal is already queued behind it, so there is
-	// nothing left to arm.
+	// Not ours to take, or released mid-add. Either way the removal is already queued.
 	if (!applied) {
 		abandon(key, record);
 		return false;
@@ -180,10 +164,7 @@ export async function acquire(leaseId: string, options: AcquireOptions): Promise
 	return true;
 }
 
-/**
- * Drop one lease, taking the filter down with the last one. Idempotent, so an
- * aborted section can release a lease that already ended on its own.
- */
+/** Idempotent, so an aborted section can release a lease that already ended. */
 export async function release(key: string, leaseId: string, reason: string): Promise<void> {
 	const record = records.get(key);
 	const lease = record?.leases.get(leaseId);
@@ -303,10 +284,7 @@ function installHooks(): void {
 		if (TOKEN_WIPE_FIELDS.some(field => changed(changes, field)))
 			scheduleReapply(doc.uuid, false);
 	});
-	// Any region update kills a transient filter: either Token Magic FX wipes them
-	// outright, or it re-derives the sprite's shader from the tokenmagic flag,
-	// which a transient filter has none of. The second leaves the filter in place
-	// but not rendering, so a presence check would miss it and only a rebuild helps.
+	// Region updates kill transient filters, sometimes leaving them attached but not rendering. Always rebuild.
 	Hooks.on("updateRegion", (doc: AnyDocument) => scheduleReapply(doc.uuid, true));
 
 	Hooks.on("deleteToken", (doc: AnyDocument) => forget(doc.uuid));

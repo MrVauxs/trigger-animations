@@ -12,18 +12,12 @@ export const MOTION_COLOR = "#d6457a";
 /** A problem with the node's own inputs, as opposed to one Sequencer reports (and notifies about) itself. */
 export class MotionInputError extends Error {}
 
-/**
- * A position input, in the forms the motion methods take. A `reference` is not a named location,
- * so Sequencer looks it up as a scene object's UUID or ID.
- */
+/** A `reference` is a scene object's UUID or ID, not a named location. */
 export type MotionPosition
 	= | { kind: "point"; point: Point }
 		| { kind: "document"; document: object }
 		| { kind: "reference"; name: string };
 
-/**
- * Base class for all nodes that modify an existing MotionSection.
- */
 abstract class MotionModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,
@@ -164,11 +158,7 @@ interface TrackInputs {
 	returnWaypoints: string;
 }
 
-/**
- * Base class for the nodes that add a track (moveTo, rotateBy, tintTo, ...).
- *
- * Each takes a single value or, through its Waypoints input, a JSON array of them.
- */
+/** Takes one value, or a JSON array of them through Waypoints. */
 abstract class MotionTrackNode<
 	TInputs extends TrackInputs = TrackInputs,
 	TState extends string = string,
@@ -230,13 +220,7 @@ abstract class MotionTrackNode<
 		return parseWaypoints(await this.getInputValue("waypoints"), `${this.nodeName} Waypoints`);
 	}
 
-	/**
-	 * The options for this node's track. A waypoint path takes a slightly different set than a
-	 * single value, and Sequencer rejects the ones that don't belong to the form it gets.
-	 *
-	 * Typed loosely: Sequencer checks them per form at runtime, and its typings can't take one
-	 * options object for both forms.
-	 */
+	/** Waypoint paths and single values take different options, and Sequencer rejects the wrong ones. Hence the loose typing. */
 	protected async trackOptions(section: MotionSection, waypoints?: unknown[]): Promise<TrackOptions> {
 		const duration = await this.getInputValue("duration");
 		const returnDuration = await this.getInputValue("returnDuration");

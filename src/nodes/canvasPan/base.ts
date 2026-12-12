@@ -6,9 +6,6 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 const ROOT = "trigger-animations.anim-trigger";
 
-/**
- * Base class for nodes that modify an existing CanvasPanSection.
- */
 abstract class CanvasPanModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,

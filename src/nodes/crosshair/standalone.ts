@@ -26,10 +26,7 @@ interface TOutputs {
 	distance?: number;
 }
 
-/**
- * This is NOT a Sequence section. The crosshair is placed by the user who triggered the
- * animation (or the User input), and the trigger waits for it.
- */
+/** Not a Sequence section. The trigger waits for the placement. */
 class CrosshairPickNode extends TriggerNode<
 	"placed" | "cancelled",
 	TInputs,

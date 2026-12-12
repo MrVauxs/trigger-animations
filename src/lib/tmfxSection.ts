@@ -14,11 +14,7 @@ export interface TokenMagicSectionOptions {
 	/** UUID of the token or region document the filter sits on. */
 	uuid?: string;
 	filterId?: string;
-	/**
-	 * Identifies the claim on the filter, so nodes sharing a `filterId` cannot
-	 * release each other's. A `release` without one is a Remove node working from
-	 * hand-typed inputs rather than undoing a specific Add node.
-	 */
+	/** Keeps nodes sharing a `filterId` from releasing each other's claim. A hand-typed Remove has none. */
 	leaseId?: string;
 	/** Resolved preset object; `togglePreset` needs it for both add and remove. */
 	preset?: TMFXPreset;
@@ -38,10 +34,7 @@ interface SerializedTokenMagicSection extends Record<string, unknown> {
 	tokenMagic: TokenMagicSectionOptions;
 }
 
-/**
- * The shipped Sequencer typings expose `BaseSection` as an instance rather than a
- * class, and leave out the protected members a custom section overrides.
- */
+/** Sequencer's typings expose `BaseSection` as an instance and leave out the protected members we override. */
 interface SequencerBaseSection {
 	sequence: Sequence;
 	_waitUntilFinished: boolean;
@@ -92,11 +85,7 @@ function createTokenMagicSection(): SequencerBaseSectionConstructor {
 	return class TokenMagicSection extends BaseSection {
 		static override niceName = "Token Magic FX";
 
-		/**
-		 * A plain property rather than a `#private` field: `Sequence.addSequence`
-		 * re-homes a section with `Object.assign(Object.create(proto), section)`,
-		 * which copies own enumerable properties only.
-		 */
+		/** Not `#private`, because `Sequence.addSequence` re-homes sections with `Object.assign`, which skips private fields. */
 		_options: TokenMagicSectionOptions = {};
 
 		/** `fromJSON` builds the section with no arguments before `_deserialize` runs. */
@@ -118,11 +107,7 @@ function createTokenMagicSection(): SequencerBaseSectionConstructor {
 			return filterKey(this._options.uuid ?? "", this._options.filterId ?? "");
 		}
 
-		/**
-		 * Client-only unless the Sequence is going out to everyone. `play()` sets the
-		 * flag before any section runs, and `fromJSON` forces it on, so a remotely
-		 * played Sequence paints a sprite filter on each client.
-		 */
+		/** Client-only unless the Sequence goes out to everyone. Remote plays force it on, so each client paints its own sprite filter. */
 		get _transient(): boolean {
 			return !!(this._options.local || this.sequence.local || this.sequence.localOnly);
 		}
@@ -178,10 +163,7 @@ function createTokenMagicSection(): SequencerBaseSectionConstructor {
 				return;
 			}
 
-			// Hand-typed Remove inputs address a filter by target and preset, which
-			// says nothing about who put it there. Taking down a filter another node,
-			// module or session owns is the stacking bug this section exists to fix,
-			// so anything but a single unambiguous claim of ours is left alone.
+			// Hand-typed inputs don't say who added the filter, so only remove it if ours is the single claim.
 			const { filterId, preset } = this._options;
 			const claims = leaseIds(key);
 			if (claims.length === 1) {
@@ -200,15 +182,7 @@ function createTokenMagicSection(): SequencerBaseSectionConstructor {
 			}
 		}
 
-		/**
-		 * `Sequence._abort()` flips the status before walking the sections, so a
-		 * queued section never runs. Both halves of the pair have to clean up from
-		 * here instead: a teardown section that will never run, and an Add section
-		 * whose filter has no teardown at all because it persists or has a duration.
-		 *
-		 * Called in a plain `for` loop with no `await`, so start the removal and let
-		 * it settle on its own.
-		 */
+		/** `_abort()` never runs queued sections, so both halves clean up here. Called in a sync loop, so don't await. */
 		override _abortSection(): void {
 			super._abortSection();
 			const { leaseId } = this._options;

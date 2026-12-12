@@ -12,12 +12,7 @@ const COUNT_KEY = "crosshair:counts";
 /** Placements that arrive for runs this client never gets to are dropped after this long. */
 const RESULT_TTL = 10 * 60 * 1000;
 
-/**
- * Shared by every client running the same local trigger, so they agree on its crosshairs.
- *
- * Only the `authority` (the client that sent the trigger out) asks for crosshairs; it relays
- * each placement to the others over the module socket.
- */
+/** Shared by every client running the same local trigger. Only `authority` asks for crosshairs and relays the placements. */
 export interface CrosshairRun {
 	id: string;
 	authority: string;
@@ -47,10 +42,7 @@ export function getCrosshairRun(node: ContextNode): CrosshairRun | undefined {
 	return node.getContext<CrosshairRun>(RUN_KEY);
 }
 
-/**
- * Names one crosshair of a run. Every client executes the same nodes in the same order, so a
- * per-node counter keeps a crosshair inside a loop from picking up another iteration's placement.
- */
+/** Counted per node, so a crosshair in a loop doesn't pick up another iteration's placement. */
 export function crosshairRelayKey(node: ContextNode, run: CrosshairRun): string {
 	const counts = node.getContext<Map<string, number>>(COUNT_KEY) ?? node.setContext(COUNT_KEY, new Map<string, number>());
 	const count = counts.get(node.id) ?? 0;
@@ -90,10 +82,7 @@ export function receiveCrosshair(payload: any): void {
 	results.set(payload.key, { result, at: now });
 }
 
-/**
- * Waits for the authority to relay a placement. Gives up if the authority disconnects or,
- * with a timeout, once it would have given up itself.
- */
+/** Gives up if the authority disconnects, or once its own timeout would run out. */
 export function waitForCrosshair(key: string, authorityId: string, timeout: number): Promise<CrosshairResult | null> {
 	const early = results.get(key);
 	if (early) {

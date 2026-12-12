@@ -34,12 +34,7 @@ export interface TextureMirror {
 	y: boolean;
 }
 
-/**
- * Collects the settings of a Crosshair node and its modifier nodes.
- *
- * The methods are named after Sequencer's CrosshairSection, but everything is kept as plain
- * data since the crosshair is shown on another client.
- */
+/** Named after Sequencer's CrosshairSection, but plain data, since another client shows the crosshair. */
 export class CrosshairBuilder {
 	config: Record<string, any> = {};
 	persistTemplate = false;

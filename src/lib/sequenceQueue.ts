@@ -47,14 +47,7 @@ export function createQueuedSequence(node: ContextNode): Sequence | undefined {
 	return enqueue(node, "entries");
 }
 
-/**
- * Same as {@link createQueuedSequence}, but the sections land after every other
- * queued section, no matter when this is called.
- *
- * Use it for teardown that has to happen as part of the Sequence: `play()` can
- * resolve while sections are still running, and a persistent section parks the
- * Sequence until it is killed, so only a tail section is reliably "the end".
- */
+/** Like {@link createQueuedSequence}, but always last. For teardown, since `play()` can resolve mid-play and persistent sections park the Sequence. */
 export function createTailSequence(node: ContextNode): Sequence | undefined {
 	return enqueue(node, "tailEntries");
 }

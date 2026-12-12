@@ -57,12 +57,7 @@ interface PlacedCrosshair {
 
 // #region Requesting client
 
-/**
- * Gets a crosshair placement for a node, from `chosen` or else the user who triggered it.
- *
- * A local trigger runs on every client at once. Only the client that sent it out asks for the
- * crosshair; the others wait for it to relay the placement, so they all build the same Sequence.
- */
+/** Asks `chosen`, or else the triggering user. On a local trigger only the sending client asks, and the rest wait for its relay. */
 export async function resolveCrosshair(
 	node: CrosshairNode,
 	chosen: User | undefined,
@@ -174,12 +169,7 @@ async function pointerSettled(): Promise<void> {
 	await new Promise(resolve => setTimeout(resolve, POINTER_SETTLE));
 }
 
-/**
- * Shows a crosshair on this client and resolves with where it was placed, or null.
- *
- * Requests are shown one at a time: every open crosshair listens to the same canvas clicks, so a
- * single click would place them all on the same spot.
- */
+/** One at a time, since every open crosshair listens to the same canvas clicks. */
 export function showCrosshairLocally(request: CrosshairRequest): Promise<CrosshairResult | null> {
 	const shown = queue.then(() => showCrosshair(request));
 	queue = shown.catch(() => null);
@@ -259,10 +249,7 @@ function resolveAnchor(location: Record<string, any>): void {
 	location.obj = null;
 }
 
-/**
- * Flips the crosshair's texture. Sequencer builds the texture fill's matrix inside its
- * `_refreshTemplate`, so this puts the flip in front of every matrix the template is filled with.
- */
+/** Sequencer builds the fill matrix in `_refreshTemplate`, so the flip goes in front of each one. */
 function mirrorTexture(placeable: ShownCrosshair, { x, y }: TextureMirror): void {
 	const graphics = placeable.template;
 	const beginTextureFill = graphics.beginTextureFill;

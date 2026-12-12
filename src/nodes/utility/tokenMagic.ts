@@ -168,10 +168,7 @@ class TokenMagicNode extends TriggerNode<
 		}
 	}
 
-	/**
-	 * Custom params win over the preset name. Either way we hand `togglePreset` a
-	 * preset object so we know the filter id used for the add/remove pair.
-	 */
+	/** Custom params win over the preset name. Always a preset object, so we know the filter id for add and remove. */
 	resolvePreset(name: string, params: string): { preset: TMFXPreset; filterId: string } | undefined {
 		const raw = params?.trim();
 		if (raw) {
@@ -316,9 +313,7 @@ class TokenMagicNode extends TriggerNode<
 		});
 
 		if (endsWithSequence) {
-			// Tail section, so the filter outlives every other section of the Sequence
-			// (including persistent ones, which park it until they are killed). It also
-			// releases when the Sequence is aborted before ever reaching it.
+			// Tail section, so it outlives persistent sections and still releases if the Sequence aborts first.
 			createTailSequence(this)?.tokenMagic({
 				action: "release",
 				uuid,

@@ -1,6 +1,4 @@
-// Shared select-field option lists for effect modifier nodes.
-// Sequencer doesn't export these in a way that is statically available when
-// defineInputs runs, so they are hardcoded against the pinned sequencer version.
+// Sequencer doesn't expose these when defineInputs runs, so they're copied from the pinned version.
 
 // node_modules/sequencer/src/canvas-effects/ease.js (easeFunctions)
 export const EASE_OPTIONS = [

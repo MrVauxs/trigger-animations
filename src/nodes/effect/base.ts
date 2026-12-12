@@ -8,9 +8,6 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 const ROOT = "trigger-animations.anim-trigger";
 
-/**
- * Base class for all nodes that modify an existing EffectSection.
- */
 abstract class EffectModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,
@@ -92,10 +89,7 @@ abstract class EffectModifierNode<
 		return [this.effectOutput];
 	}
 
-	/**
-	 * Parse a json text field. Returns undefined (= skip) for empty input,
-	 * the field's untouched "{}" default, or malformed JSON.
-	 */
+	/** Undefined (skip) for empty input, the untouched "{}" default, or bad JSON. */
 	protected parseJson<TVal = Record<string, unknown>>(
 		raw: string | undefined,
 		what: string,
@@ -138,11 +132,7 @@ abstract class EffectModifierNode<
 		}
 	}
 
-	/**
-	 * Normalize an "any"-typed input into something Sequencer location
-	 * methods accept: a name string, a {x,y} point, or a document/placeable.
-	 * `target` entries ({ actor, token }) are unwrapped to their token.
-	 */
+	/** Into what Sequencer location methods take. `target` entries ({ actor, token }) become their token. */
 	protected resolveObject(value: unknown): object | string | undefined {
 		if (!value)
 			return undefined;

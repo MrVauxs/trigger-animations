@@ -8,9 +8,6 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 const ROOT = "trigger-animations.anim-trigger";
 
-/**
- * Base class for all nodes that modify an existing SoundSection.
- */
 abstract class SoundModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,

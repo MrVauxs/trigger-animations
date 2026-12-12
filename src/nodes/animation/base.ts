@@ -7,9 +7,6 @@ const { TriggerNode } = globalThis.triggerEngine;
 
 const ROOT = "trigger-animations.anim-trigger";
 
-/**
- * Base class for all nodes that modify an existing AnimationSection.
- */
 abstract class AnimationModifierNode<
 	TInputs extends Record<string, any> = Record<string, any>,
 	TState extends string = string,
@@ -77,11 +74,7 @@ abstract class AnimationModifierNode<
 		return [this.animationOutput];
 	}
 
-	/**
-	 * Normalize an "any"-typed input into something Sequencer location
-	 * methods accept: a name string, a {x,y} point, or a document/placeable.
-	 * `target` entries ({ actor, token }) are unwrapped to their token.
-	 */
+	/** Into what Sequencer location methods take. `target` entries ({ actor, token }) become their token. */
 	protected resolveObject(value: unknown): object | string | undefined {
 		if (!value)
 			return undefined;

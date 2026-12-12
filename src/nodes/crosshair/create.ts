@@ -19,11 +19,7 @@ interface TOutputs {
 	distance?: number;
 }
 
-/**
- * Has a user place a crosshair while the trigger runs, so everything after it is built around a known placement.
- *
- * Modifier nodes go on the Configure output, which finishes before the crosshair is shown.
- */
+/** Modifier nodes go on Configure, which finishes before the crosshair is shown. */
 class CrosshairNode extends TriggerNode<
 	"configure" | "placed" | "cancelled",
 	TInputs,
