@@ -195,10 +195,13 @@ class StartNode extends TriggerNode<
 			return true;
 		devLog(`Found ${foundNames.join(", ")}, playing ${this.triggerName}`);
 
-		const sequence = passedSequence instanceof Sequence
+		const shared = passedSequence instanceof Sequence;
+		const sequence = shared
 			? passedSequence
 			: new Sequence({ inModuleName: this.triggerName, softFail });
 		this.setContext("sequence", sequence);
+		// The parent trigger plays a shared Sequence, see the Play node.
+		this.setContext("sharedSequence", shared);
 		resetSequenceQueue(this);
 
 		this.setOutputValue("targets", targets);

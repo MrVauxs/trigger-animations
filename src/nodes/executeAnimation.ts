@@ -1,11 +1,12 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { nestedCrosshairRun } from "$lib/crosshairRelay";
+import { createQueuedSequence } from "$lib/sequenceQueue";
 import { devGroup, triggerIdOf } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
 interface TInputs {
-	sequence?: Sequence;
+	sequence?: Sequence | Section<unknown>;
 	name: string;
 	skipSelf: boolean;
 	ignore: string;
@@ -19,7 +20,7 @@ interface TInputs {
 }
 
 interface TOutputs {
-	sequence?: Sequence;
+	sequence?: Sequence | Section<unknown>;
 }
 
 class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"> {
@@ -82,10 +83,11 @@ class ExecuteAnimationNode extends TriggerNode<"out", TInputs, TOutputs, "input"
 
 	override async _execute(): Promise<boolean> {
 		const g = devGroup(`[Execute] ${this.type}`);
-		const sequence = (await this.getInputValue("sequence"));
-		if (sequence) {
-			this.setOutputValue("sequence", sequence);
+		const sequenceInput = await this.getInputValue("sequence");
+		if (sequenceInput) {
+			this.setOutputValue("sequence", sequenceInput);
 		}
+		const sequence = sequenceInput ? createQueuedSequence(this) : undefined;
 
 		const api = globalThis.triggerAnimations.api;
 		const stopRecursionFor = this.getContext<string[]>("stopRecursionFor") ?? [];

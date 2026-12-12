@@ -415,7 +415,7 @@
 						"io": {
 							"sequence": {
 								"title": "Sequence",
-								"tooltip": "The running Sequence to build onto. Leave unconnected to generate a new Sequence that runs independently of the parent."
+								"tooltip": "Connect a section (e.g. Effect) to add the nested animation to this trigger's Sequence at this point. Its Play node then adds its sections here instead of playing them. Leave unconnected for the nested animation to play on its own."
 							},
 							"name": {
 								"title": "Name",
@@ -451,7 +451,7 @@
 							},
 							"await": {
 								"title": "Await",
-								"tooltip": "Wait for the nested animation to finish before continuing. Enable this when nesting into a shared Sequence so its sections are added before it plays."
+								"tooltip": "Wait for the nested animation to finish before continuing. Always on while Sequence is connected."
 							},
 							"input": {
 								"title": "Inputs",

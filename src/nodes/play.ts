@@ -71,6 +71,12 @@ class PlayNode extends TriggerNode<
 
 		flushSequenceQueue(this, sequence);
 
+		// If this trigger is a child of another, add its Sequence to the parent and not use its own play()
+		if (this.getContext<boolean>("sharedSequence")) {
+			devLog(`[${this.type}] added to the parent trigger's Sequence`);
+			return this.executeNext("out");
+		}
+
 		// Sequencer silently no-ops if named location is invalid. So we warn here.
 		const unresolved = unresolvedNamedLocations(this);
 		if (unresolved.length) {
