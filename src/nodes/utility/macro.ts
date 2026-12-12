@@ -67,12 +67,17 @@ class MacroNode extends TriggerNode<
 	override async _execute(...args: any[]): Promise<boolean> {
 		const g = devGroup(`[Execute] ${this.type}`);
 		const sequence = createQueuedSequence(this);
-		const macro = await this.getInputValue("macro");
+		let macro: string | Macro | null = await this.getInputValue("macro");
+		if (fromUuidSync(macro)) {
+			try {
+				macro = await fromUuid(macro);
+			} catch (e) {
+				moduleError(`[${this.type}] invalid macro UUID; ignoring`, e);
+				macro = null;
+			}
+		}
 		if (sequence && macro) {
-			// macro() takes the macro reference and a single scope object. Start
-			// from the JSON args, then add each custom input keyed by its label.
 			const scope: Record<string, unknown> = {};
-
 			const raw = await this.getInputValue("args");
 			if (raw?.trim()) {
 				try {

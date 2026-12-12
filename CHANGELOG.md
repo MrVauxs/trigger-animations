@@ -4,6 +4,7 @@
 - Added the Trigger Animations logo to the background of the blueprint application.
 - (Nodes) Added "From Token" crosshair node.
 - (Nodes) Fixed waypoints in Motion nodes breaking on default*-ish* values. ([#20](https://github.com/MrVauxs/trigger-animations/issues/20))
+- (Nodes) Made the macro node actually accept UUID strings.
 
 # 1.0.0 - "Christmas, just a month away!"
 - Bumped minimum Sequencer version to 4.3.1.
