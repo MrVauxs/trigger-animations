@@ -1,6 +1,8 @@
+# 1.1.2
+- Fixed certain nodes not always retrieving token documents.
+
 # 1.1.1
 - (Templates) Added a `registerTriggerNames` function to the API, letting modules add their own trigger name suggestions to the template dialog. ([#18](https://github.com/MrVauxs/trigger-animations/issues/18))
-- Fixed certain nodes not always retrieving token documents.
 
 # 1.1.0
 - (Nodes, *potentially breaking*) Fixed Execute Animation showing Trigger Engine's Execute Animation inputs instead of its own. Triggers made with the old one are migrated when loaded, but not when imported by file.
