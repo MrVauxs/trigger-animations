@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import type Document from "@7h3laughingman/foundry-types/common/abstract/document.mjs";
 import type BaseUser from "@7h3laughingman/foundry-types/common/documents/user.mjs";
+import type { AnyDocument } from "./tmfxRegistry";
 
 export function dev() {
 	return import.meta.env.DEV
@@ -94,4 +95,20 @@ export function getMajorMinor(version: string): string | null {
 /** Whether a PF2e degree of success ("failure", "criticalFailure", ...) counts as a miss. */
 export function isMissOutcome(outcome: string | undefined): boolean {
 	return !!outcome && outcome.toLowerCase().includes("fail");
+}
+
+export function resolveTiedDocument(
+	node: { getTargetToken: (target: BaseTargetDocuments) => TokenDocument | undefined },
+	value: unknown,
+): AnyDocument | undefined {
+	if (!value)
+		return undefined;
+	const candidate: any = typeof value === "string" ? fromUuidSync(value.trim()) : value;
+	if (typeof candidate !== "object" || candidate === null)
+		return undefined;
+	const doc = candidate.document
+		?? (candidate.documentName ? candidate : undefined)
+		// Actor only when it has no token on the scene; tying to the token ends the effect with it.
+		?? (candidate.actor instanceof Actor ? node.getTargetToken(candidate) ?? candidate.actor : undefined);
+	return doc?.documentName ? doc : undefined;
 }

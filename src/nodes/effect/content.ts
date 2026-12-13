@@ -135,8 +135,8 @@ class ContentNode extends EffectModifierNode<TInputs, TState> {
 				return;
 			}
 			case "copySprite": {
-				const from = await this.getInputValue("from");
-				if (!from?.token)
+				const token = this.getTargetToken(await this.getInputValue("from"));
+				if (!token)
 					return;
 				const opts: Record<string, unknown> = {
 					cacheLocation: await this.getInputValue("cacheLocation"),
@@ -149,7 +149,7 @@ class ContentNode extends EffectModifierNode<TInputs, TState> {
 				const randomOffset = await this.getInputValue("randomOffset");
 				if (randomOffset > 0)
 					opts.randomOffset = randomOffset;
-				effect.copySprite(from.token, opts);
+				effect.copySprite(token, opts);
 				return;
 			}
 			case "tiling": {

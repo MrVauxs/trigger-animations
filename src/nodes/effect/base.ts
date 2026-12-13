@@ -142,10 +142,8 @@ abstract class EffectModifierNode<
 			return undefined;
 		const obj = value as Record<string, unknown>;
 		// A target entry wrapper, as opposed to a raw document (which has x/y).
-		if ("actor" in obj && !("x" in obj)) {
-			if ("token" in obj)
-				return obj.token as object;
-		}
+		if ("actor" in obj && !("x" in obj))
+			return this.getTargetToken(obj as TargetDocuments);
 		return obj;
 	}
 

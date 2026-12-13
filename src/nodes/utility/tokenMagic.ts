@@ -2,33 +2,13 @@ import type { AnyDocument, TMFXParams, TMFXPreset } from "$lib/tmfxRegistry";
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { createQueuedSequence, createTailSequence } from "$lib/sequenceQueue";
 import { filterKey, getTokenMagic, PRESET_LIBRARIES, release } from "$lib/tmfxRegistry";
-import { devGroup, moduleError, moduleWarn } from "$lib/utils";
+import { devGroup, moduleError, moduleWarn, resolveTiedDocument } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
 const DEFAULT_PARAMS = `[
 
 ]`;
-
-/** Anything a `tieTo` input might hold, narrowed down to the document itself. */
-function resolveDocument(value: unknown): AnyDocument | undefined {
-	if (!value)
-		return undefined;
-
-	const candidate = typeof value === "string"
-		? fromUuidSync(value.trim())
-		: resolveDocumentLike(value);
-
-	return (candidate as AnyDocument)?.documentName ? candidate as AnyDocument : undefined;
-}
-
-function resolveDocumentLike(value: unknown): unknown {
-	if (typeof value !== "object" || value === null)
-		return undefined;
-	const obj = value as Record<string, unknown>;
-	// A placeable wraps its document; a document names itself; a target entry has neither.
-	return obj.document ?? (obj.documentName ? obj : obj.token ?? obj.actor);
-}
 
 interface TInputs {
 	target?: PositionSource;
@@ -147,7 +127,7 @@ class TokenMagicNode extends TriggerNode<
 
 		const docs: AnyDocument[] = [];
 		for (const value of values) {
-			const doc = resolveDocument(value);
+			const doc = resolveTiedDocument(this, value);
 			if (!doc)
 				moduleWarn(`[${this.type}] could not resolve the tied document`, value);
 			else if (!docs.includes(doc))

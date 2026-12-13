@@ -1,4 +1,5 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
+import { resolveTiedDocument } from "$lib/utils";
 import { EffectModifierNode } from "./base";
 
 interface TInputs {
@@ -88,8 +89,8 @@ class PersistNode extends EffectModifierNode<TInputs> {
 		const tieTo = await this.getInputValue("tieTo");
 		const uuids = tieTo ? tieTo.split(",").map(s => s.trim()).filter(Boolean) : [];
 		const docs = ((await this.getInputValue("tieToDocs")) ?? [])
-			.map(v => this.resolveObject(v))
-			.filter((v): v is object => !!v && typeof v !== "string");
+			.map(v => resolveTiedDocument(this, v))
+			.filter(v => !!v);
 		if (uuids.length || docs.length) {
 			effect.tieToDocuments([...uuids, ...docs]);
 		}

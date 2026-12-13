@@ -1,7 +1,7 @@
 import type { TriggerEngine as T } from "trigger-engine/types";
 import { requestNamedLocation } from "$lib/namedLocations";
 import { createQueuedSequence } from "$lib/sequenceQueue";
-import { devGroup, moduleWarn } from "$lib/utils";
+import { devGroup, moduleWarn, resolveTiedDocument } from "$lib/utils";
 
 const { TriggerNode } = globalThis.triggerEngine;
 
@@ -116,23 +116,6 @@ class EZEffectNode extends TriggerNode<"out", TInputs, TOutputs> {
 		}
 	}
 
-	resolveDocument(value: unknown): object | undefined {
-		if (!value)
-			return undefined;
-
-		const candidate = typeof value === "string"
-			? fromUuidSync(value.trim())
-			: this.resolveDocumentLike(value);
-		return candidate instanceof foundry.abstract.Document ? candidate : undefined;
-	}
-
-	resolveDocumentLike(value: unknown): unknown {
-		if (typeof value !== "object" || value === null)
-			return undefined;
-		const object = value as Record<string, unknown>;
-		return object.document ?? (object.documentName ? object : object.token ?? object.actor);
-	}
-
 	override async _execute(): Promise<boolean> {
 		const g = devGroup(`[Execute] ${this.type}`);
 		const sequence = createQueuedSequence(this);
@@ -193,7 +176,7 @@ class EZEffectNode extends TriggerNode<"out", TInputs, TOutputs> {
 		}
 
 		const rawDocument = await this.getInputValue("document");
-		const document = this.resolveDocument(rawDocument);
+		const document = resolveTiedDocument(this, rawDocument);
 		if (document)
 			effect.tieToDocuments(document);
 		else if (rawDocument)
