@@ -1220,6 +1220,10 @@
 								"title": "Scale Max",
 								"tooltip": "When above 0, a random uniform scale between Scale and this value is picked."
 							},
+							"scalePoint": {
+								"title": "Scale",
+								"tooltip": "Overall size multiplier per axis. An axis left at 0 stays at 1; leave both at 0 to skip. With Stretch To, increase Y to widen the effect."
+							},
 							"objectScale": {
 								"title": "Object Scale",
 								"tooltip": "Scales the effect relative to the target object's size (1 = match)."
@@ -1242,7 +1246,7 @@
 							},
 							"spriteScale": {
 								"title": "Sprite Scale",
-								"tooltip": "Scales the sprite independently of the container. Leave at 0 to skip."
+								"tooltip": "Multiplies with Scale. Ignored by Stretch To. Leave at 0 to skip."
 							},
 							"spriteScaleMax": {
 								"title": "Sprite Scale Max",
@@ -1250,7 +1254,7 @@
 							},
 							"spriteScalePoint": {
 								"title": "Sprite Scale",
-								"tooltip": "Scales the sprite per axis. Leave both at 0 to skip. No random range is available for per-axis scaling."
+								"tooltip": "Multiplies with Scale per axis. Ignored by Stretch To. Leave both at 0 to skip. No random range is available for per-axis scaling."
 							},
 							"fadeScale": {
 								"title": "Scale",

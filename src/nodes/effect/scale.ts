@@ -4,6 +4,7 @@ import { EffectModifierNode } from "./base";
 interface TInputs {
 	scale: number;
 	scaleMax: number;
+	scalePoint: { x: number; y: number };
 	objectScale: number;
 	uniform: boolean;
 	considerTokenScale: boolean;
@@ -68,6 +69,13 @@ class ScaleNode extends EffectModifierNode<TInputs, TState> {
 				...this.io("scaleMax"),
 				state: "factor",
 				field: { default: 0, min: 0 },
+			},
+			{
+				key: "scalePoint",
+				type: "point",
+				...this.io("scalePoint"),
+				state: "spritePoint",
+				field: { x: 0, y: 0 },
 			},
 			{
 				key: "objectScale",
@@ -218,6 +226,11 @@ class ScaleNode extends EffectModifierNode<TInputs, TState> {
 		}
 
 		if (this.state === "spritePoint") {
+			const scalePoint = await this.getInputValue("scalePoint");
+			// stretchTo divides by scale.x, so a 0 axis must fall back to 1.
+			if (scalePoint && (scalePoint.x !== 0 || scalePoint.y !== 0))
+				effect.scale({ x: scalePoint.x || 1, y: scalePoint.y || 1 });
+
 			const spriteScalePoint = await this.getInputValue("spriteScalePoint");
 			if (spriteScalePoint && (spriteScalePoint.x !== 0 || spriteScalePoint.y !== 0))
 				effect.spriteScale(spriteScalePoint);

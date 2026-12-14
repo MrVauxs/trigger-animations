@@ -1,3 +1,7 @@
+# 1.1.3
+- (Nodes) Added X,Y Scale resizing to spritePoint variant of the Scale node. This is mostly relevant for resizing effects with stretchTo.
+- (Nodes) Elaborated in the tooltips of the Scale node that the existing Scale Point resizing does not work with stretchTo.
+
 # 1.1.2
 - Fixed certain nodes not always retrieving token documents.
 
