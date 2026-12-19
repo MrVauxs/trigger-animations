@@ -1,3 +1,6 @@
+# 1.1.4
+- (Nodes) Switched the preload option in Play node to be off by default to avoid issues where Sequencer complains about having no files to preload in certain cases.
+
 # 1.1.3
 - (Nodes) Added X,Y Scale resizing to spritePoint variant of the Scale node. This is mostly relevant for resizing effects with stretchTo.
 - (Nodes) Elaborated in the tooltips of the Scale node that the existing Scale Point resizing does not work with stretchTo.
