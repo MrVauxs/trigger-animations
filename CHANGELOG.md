@@ -1,3 +1,7 @@
+# 1.1.5
+- Made the healthcheck take into account that the GM needs to be connected for anything to work.
+- Made multiple databases no longer possible, and in case of a duplicate, consistently pick only one of them.
+
 # 1.1.4
 - (Nodes) Switched the preload option in Play node to be off by default to avoid issues where Sequencer complains about having no files to preload in certain cases.
 

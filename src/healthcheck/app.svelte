@@ -1,5 +1,6 @@
 <script lang="ts">
   	import { i18n } from "$lib/utils";
+	import { API } from "../api";
 
 	function checkModules(mod: string | string[]): boolean | number {
 		if (!Array.isArray(mod)) mod = [mod];
@@ -10,11 +11,15 @@
 	}
 
 	function checkTriggers(): string {
-		const {enabled, disabled} = triggerAnimations.api.setting.get()
+		// Module triggers are opt-in, world triggers are opt-out.
+		const { enabled = [], disabled = [], sources = [] } = triggerAnimations.api.setting.get();
+		const max = API.moduleTriggerIds.length + sources.length;
+		const active = API.moduleTriggerIds.filter(id => enabled.includes(id)).length
+			+ sources.filter(({ id }) => !id || !disabled.includes(id)).length;
 
-		return disabled?.length === 0 ? i18n("healthcheck.all")
-			: enabled?.length === 0 ? i18n("healthcheck.none")
-			: i18n("healthcheck.part", { in: enabled?.length, max: (enabled?.length || 0) + (disabled?.length || 0)})
+		return active === 0 ? i18n("healthcheck.none")
+			: active === max ? i18n("healthcheck.all")
+			: i18n("healthcheck.part", { in: active, max });
 	}
 
 	function getRequiredTriggers(): object {
@@ -28,6 +33,8 @@
 		})
 		return result;
 	}
+
+	const activeGM = game.users.activeGM;
 
 	let problems: string[] = $state([]);
 
@@ -65,6 +72,9 @@
 
 <h3> Post-Install </h3>
 <ul>
+	<li class={[!activeGM && "error"]}>
+		<b>Connected GM:</b> {activeGM?.name ?? i18n("healthcheck.noGM")}
+	</li>
 	<svelte:boundary>
 			<li>
 				<b>Required <i>Trigger Engine</i> Triggers from...</b>

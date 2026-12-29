@@ -35,6 +35,8 @@ type CustomSetting = Extract<
 
 type OwnershipLevel = (typeof CONST.DOCUMENT_OWNERSHIP_LEVELS)[keyof typeof CONST.DOCUMENT_OWNERSHIP_LEVELS];
 
+const DATABASE_NAME = "Trigger Animations DB";
+
 interface CachedTrigger {
 	id: string;
 	name: string;
@@ -212,6 +214,8 @@ export class API {
 		});
 	}
 
+	static moduleTriggerIds: string[] = [];
+
 	static prepareTriggers = () => { log("Prepare Triggers not set"); };
 	prepare() {
 		devLog("Running prepareTriggers", API.prepareTriggers);
@@ -279,8 +283,9 @@ export class API {
 				element.remove();
 		});
 
+		document.getElementById("trigger-animations-db")?.remove();
 		const style = document.createElement("style");
-		style.id = `trigger-animations-${this.db.id}`;
+		style.id = "trigger-animations-db";
 		style.textContent = `[data-entry-id="${this.db.id}"] { display: none !important; }`;
 		document.head.appendChild(style);
 
@@ -294,30 +299,44 @@ export class API {
 		});
 	}
 
-	#updateHook: number | undefined;
-	async createJournalDatabase() {
-		let database = game.journal.getName("Trigger Animations DB");
-		const end = async () => {
-			this._db = database!;
-			this.databaseMount();
-			if (!this.#updateHook) {
-				this.#updateHook = Hooks.on("updateJournalEntry", (journal, data, log) => {
-					if (journal.id === this.db.id)
-						this.prepare();
-				});
-			}
-			this.applyDatabaseOwnership(game.settings.get(id, "database-edit-role") as number);
-			return database;
+	/** Worlds can have leftover duplicates I guess, so gotta pick the same one */
+	findDatabase(): JournalEntry | undefined {
+		const hasData = (journal: JournalEntry) => Number(!!journal.getFlag(id, "data"));
+		const modified = (journal: JournalEntry) => journal._stats.modifiedTime ?? 0;
+		return game.journal
+			.filter(journal => journal.name === DATABASE_NAME)
+			.sort((a, b) => hasData(b) - hasData(a) || modified(b) - modified(a))[0];
+	}
+
+	#watchingDatabase = false;
+	#watchDatabase() {
+		if (this.#watchingDatabase)
+			return;
+		this.#watchingDatabase = true;
+		const refresh = (journal: JournalEntry) => {
+			if (journal.name !== DATABASE_NAME)
+				return;
+			this._db = this.findDatabase()!;
+			this.prepare();
 		};
-		if (!JournalEntry.canUserCreate(game.user))
-			return end();
-		if (!database) {
-			database = await JournalEntry.create({
-				name: "Trigger Animations DB",
+		Hooks.on("createJournalEntry", refresh);
+		Hooks.on("updateJournalEntry", refresh);
+		Hooks.on("deleteJournalEntry", refresh);
+	}
+
+	async createJournalDatabase() {
+		this.#watchDatabase();
+		// Only one active GM can create, not anyone with journal write perms!!!
+		if (!this.findDatabase() && game.user.isActiveGM) {
+			await JournalEntry.create({
+				name: DATABASE_NAME,
 				ownership: this.databaseOwnership(),
 			});
 		}
-		return end();
+		this._db = this.findDatabase()!;
+		this.databaseMount();
+		this.applyDatabaseOwnership(game.settings.get(id, "database-edit-role") as number);
+		return this._db;
 	}
 
 	requiredTriggerEngineTriggers: { id: string; src: string }[] = [];

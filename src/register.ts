@@ -79,7 +79,9 @@ Hooks.once("triggerEngine.registerTriggers", (registerTriggers) => {
 	}
 
 	Promise.all(files.map(loadTriggersFile)).then((triggers) => {
-		registerTriggers(id, "anim-trigger", triggers.flat());
+		const moduleTriggers = triggers.flat();
+		API.moduleTriggerIds = moduleTriggers.flatMap(trigger => trigger.id ?? []);
+		registerTriggers(id, "anim-trigger", moduleTriggers);
 		if (game.ready)
 			API.prepareTriggers();
 	});
