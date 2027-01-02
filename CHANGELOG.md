@@ -1,3 +1,6 @@
+# 1.1.6
+- (Triggers) Added the actor's roll options to the "Effect / Condition Granted" trigger.
+
 # 1.1.5
 - Made the healthcheck take into account that the GM needs to be connected for anything to work.
 - Made multiple databases no longer possible, and in case of a duplicate, consistently pick only one of them.

@@ -42,6 +42,9 @@
 				"targets": {
 					"connection": "nH4j4XWYYGhvRzeZ:outputs:targets"
 				},
+				"options": {
+					"connection": "3SPQQmWwAPHqohOO:outputs:rQ7mVx2KpLd9TzWb"
+				},
 				"name": {
 					"connection": "3SPQQmWwAPHqohOO:outputs:XYL86FySyqsrK7oS"
 				}
@@ -89,11 +92,18 @@
 						"slug": "output",
 						"isArray": false,
 						"type": "text"
+					},
+					"rQ7mVx2KpLd9TzWb": {
+						"id": "rQ7mVx2KpLd9TzWb",
+						"label": "Roll Options",
+						"slug": "output",
+						"isArray": true,
+						"type": "text"
 					}
 				}
 			},
 			"inputs": {
-				"script": { "value": "const item = inputs[0];\n\nconst strings = [];\nstrings.push(`${item.type}:${item.slug}`);\nstrings.push(`${item.type}:${item.uuid}`);\nstrings.push(`${item.type}:${item.slug}`.replace(\":effect-\", \":\"));\nstrings.push(`${item.type}:${item.slug}`.replace(\":spell-effect-\", \":\"));\n\nconst result = strings.join(\",\");\nreturn result ? [{type: \"text\", value: result}] : false;" },
+				"script": { "value": "const item = inputs[0];\n\nconst strings = [];\nstrings.push(`${item.type}:${item.slug}`);\nstrings.push(`${item.type}:${item.uuid}`);\nstrings.push(`${item.type}:${item.slug}`.replace(\":effect-\", \":\"));\nstrings.push(`${item.type}:${item.slug}`.replace(\":spell-effect-\", \":\"));\n\nconst result = strings.join(\",\");\nconst options = item.actor?.getRollOptions() ?? [];\nreturn result ? [{type: \"text\", value: result}, {type: \"text\", value: options}] : false;" },
 				"xKOnZ7RKF3wXbTnp": { "connection": "NrSe7qkQAoAEuv9L:outputs:item" }
 			},
 			"outs": {
